@@ -1,3 +1,5 @@
+package src.server;
+
 import com.sun.net.httpserver.HttpServer;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
