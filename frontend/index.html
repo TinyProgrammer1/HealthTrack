@@ -1,17 +1,124 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>Health Tracker</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<h1>My Health Tracker</h1>-->
+
+<!--<input id="steps" type="number" placeholder="Enter steps">-->
+<!--<button onclick="callBackend()">Submit Steps</button>-->
+
+<!--<p id="response"></p>-->
+
+<!--<script src="js/api.js"></script>-->
+<!--</body>-->
+<!--</html>-->
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Health Tracker</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack – Fitness Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <h1><i class="fas fa-heartbeat"></i> HealthTrack</h1>
+        <p>Your personal fitness & wellness dashboard</p>
+        <div class="user-info">
+            <span id="username">Demo User</span>
+            <button id="logout-btn">Logout</button>
+        </div>
+    </header>
 
-<h1>My Health Tracker</h1>
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <!-- Left Panel: Activity Summary (User 1, User 4) -->
+        <section class="card summary">
+            <h2><i class="fas fa-chart-line"></i> Weekly Activity Summary</h2>
+            <div class="summary-stats">
+                <div class="stat">
+                    <h3>Steps</h3>
+                    <p id="steps-count">8,450</p>
+                </div>
+                <div class="stat">
+                    <h3>Active Minutes</h3>
+                    <p id="active-mins">45</p>
+                </div>
+                <div class="stat">
+                    <h3>Calories Burned</h3>
+                    <p id="calories-burned">420</p>
+                </div>
+            </div>
+            <button id="refresh-summary"><i class="fas fa-sync-alt"></i> Refresh Data</button>
+        </section>
 
-<input id="steps" type="number" placeholder="Enter steps">
-<button onclick="callBackend()">Submit Steps</button>
+        <!-- Middle Panel: Log Activity (User 4) & BMI Calculator (User 5) -->
+        <section class="card log-activity">
+            <h2><i class="fas fa-running"></i> Log New Activity</h2>
+            <form id="activity-form">
+                <input type="text" id="activity-name" placeholder="Activity (e.g., Jogging)" required>
+                <input type="number" id="activity-duration" placeholder="Duration (minutes)" required>
+                <input type="number" id="activity-calories" placeholder="Calories burned" required>
+                <button type="submit">Save Activity</button>
+            </form>
 
-<p id="response"></p>
+            <h3><i class="fas fa-weight"></i> BMI Calculator</h3>
+            <form id="bmi-form">
+                <input type="number" id="height" placeholder="Height (cm)" step="0.1" required>
+                <input type="number" id="weight" placeholder="Weight (kg)" step="0.1" required>
+                <button type="submit">Calculate BMI</button>
+            </form>
+            <p id="bmi-result"></p>
+        </section>
 
+        <!-- Right Panel: Reminders & Challenges (User 2, User 3) -->
+        <section class="card reminders">
+            <h2><i class="fas fa-bell"></i> Daily Reminders & Challenges</h2>
+            <ul id="reminders-list">
+                <li><i class="fas fa-check-circle"></i> Drink 2L of water</li>
+                <li><i class="fas fa-dumbbell"></i> Complete 30-min cardio</li>
+                <li><i class="fas fa-apple-alt"></i> Log today's meals</li>
+            </ul>
+            <button id="add-challenge">+ Add Custom Challenge</button>
+        </section>
+
+        <!-- Bottom: Recent Logs (User 1, User 4) -->
+        <section class="card full-width recent-logs">
+            <h2><i class="fas fa-history"></i> Recent Activities</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>Duration (min)</th>
+                    <th>Calories</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="logs-table">
+                <!-- Filled by JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>HealthTrack © 2025 – Built with <i class="fas fa-heart"></i> for CSC301</p>
+        <p>Dashboard supports Stories: 1, 2, 3, 4, 5, 7, 11, 16</p>
+    </footer>
+</div>
+
+<!-- Scripts -->
+<script src="js/auth.js"></script>
 <script src="js/api.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
