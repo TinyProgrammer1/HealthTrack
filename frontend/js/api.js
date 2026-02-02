@@ -11,24 +11,35 @@ const mockActivities = [
 // Fetch activity summary (mocked for now)
 export async function fetchActivitySummary() {
     // In a real app: fetch(`${API_BASE}/summary`)
-    return {
-        steps: 8450,
-        activeMinutes: 45,
-        caloriesBurned: 420
-    };
+    const response = await fetch(`${API_BASE}/summary`);
+    return response.json();
+
 }
 
 // Post new activity
+// export async function logActivity(activity) {
+//     // In a real app: fetch(`${API_BASE}/log`, { method: 'POST', body: JSON.stringify(activity) })
+//     console.log('Activity logged:', activity);
+//     mockActivities.unshift({ ...activity, date: new Date().toISOString().split('T')[0] });
+//     return { success: true };
+
+// }
 export async function logActivity(activity) {
-    // In a real app: fetch(`${API_BASE}/log`, { method: 'POST', body: JSON.stringify(activity) })
-    console.log('Activity logged:', activity);
-    mockActivities.unshift({ ...activity, date: new Date().toISOString().split('T')[0] });
-    return { success: true };
+    const response = await fetch(`${API_BASE}/activities`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activity)
+    });
+
+    return response.json();
 }
 
+
 // Fetch recent logs
-export function getRecentLogs() {
-    return mockActivities;
+export async function getRecentLogs() {
+    // return mock activities
+    const response = await fetch(`${API_BASE}/activities`);
+    return response.json();
 }
 
 // Calculate BMI locally
