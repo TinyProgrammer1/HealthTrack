@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick BMI Calculator</title>
+    
+    <link rel="stylesheet" href="../css/styles.css"> 
+    <style>
+        body {
+            background: white; 
+            padding: 20px;
+            width: 350px; 
+            min-height: 400px;
+        }
+        .card.bmi-calculator {
+            grid-column: span 12 !important; 
+            box-shadow: none; 
+            border: none;
+            padding: 0;
+        }
+        .card-subtitle { margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <section class="card bmi-calculator">
+        <h2><i class="fas fa-weight-scale"></i> Health Metrics</h2>
+        <p class="card-subtitle">Calculate your BMI instantly</p>
+
+        <form id="bmi-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="number" id="height" placeholder="📏 Height (cm)" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <input type="number" id="weight" placeholder="⚖️ Weight (kg)" step="0.1" required>
+                </div>
+            </div>
+
+            <button type="submit" class="secondary-btn">
+                <i class="fas fa-calculator"></i> Calculate BMI
+            </button>
+        </form>
+
+        <div class="bmi-result" id="bmi-result" style="display:none; margin-top:20px;">
+            <div class="bmi-value">
+                <span class="label">Your BMI:</span>
+                <span class="value" id="bmi-val-display">--</span>
+            </div>
+            <div class="bmi-category">
+                <span class="category" id="bmi-cat-display">--</span>
+            </div>
+            <div class="bmi-scale">
+                <div class="scale-segment underweight">Under</div>
+                <div class="scale-segment normal">Normal</div>
+                <div class="scale-segment overweight">Over</div>
+                <div class="scale-segment obese">Obese</div>
+            </div>
+        </div>
+    </section>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.
