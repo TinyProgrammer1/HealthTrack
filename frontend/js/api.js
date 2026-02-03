@@ -9,26 +9,54 @@ const mockActivities = [
 ];
 
 // Fetch activity summary (mocked for now)
-export async function fetchActivitySummary() {
-    // In a real app: fetch(`${API_BASE}/summary`)
-    return {
-        steps: 8450,
-        activeMinutes: 45,
-        caloriesBurned: 420
-    };
+export async function fetchActivitySummary(username) {
+    try {
+        const response = await fetch(`${API_BASE}/user/summary`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `username=${encodeURIComponent(username)}`
+        });
+        const data = await response.json(); // backend should return JSON
+        return data;
+    } catch (err) {
+        console.error('Error fetching activity summary:', err);
+        return { steps: 0, activeMinutes: 0, caloriesBurned: 0 };
+    }
 }
 
 // Post new activity
-export async function logActivity(activity) {
-    // In a real app: fetch(`${API_BASE}/log`, { method: 'POST', body: JSON.stringify(activity) })
-    console.log('Activity logged:', activity);
-    mockActivities.unshift({ ...activity, date: new Date().toISOString().split('T')[0] });
-    return { success: true };
+export async function logActivity(username, activity) {
+    try {
+        const body = `username=${encodeURIComponent(username)}&activity=${encodeURIComponent(activity.activity)}&duration=${activity.duration}&calories=${activity.calories}&type=${encodeURIComponent(activity.type)}`;
+
+        const response = await fetch(`${API_BASE}/user/log`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body
+        });
+
+        const text = await response.text();
+        return { success: response.ok, message: text };
+    } catch (err) {
+        console.error('Error logging activity:', err);
+        return { success: false, message: 'Failed to log activity' };
+    }
 }
 
 // Fetch recent logs
-export function getRecentLogs() {
-    return mockActivities;
+export async function getRecentLogs(username) {
+    try {
+        const response = await fetch(`${API_BASE}/user/logs`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `username=${encodeURIComponent(username)}`
+        });
+        const data = await response.json();
+        return data.logs || [];
+    } catch (err) {
+        console.error('Error fetching recent logs:', err);
+        return [];
+    }
 }
 
 // Calculate BMI locally
