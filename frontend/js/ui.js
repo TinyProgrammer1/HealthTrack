@@ -10,7 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Enhanced summary loading with animations
 async function loadSummary() {
-    const summary = await fetchActivitySummary();
+    const username = localStorage.getItem('currentUser') || '';
+    if (!username) return;
+
+    const summary = await fetchActivitySummary(username);
 
     // Animate numbers counting up
     animateValue(stepsCount, 0, summary.steps, 1000);
@@ -51,7 +54,13 @@ activityForm.addEventListener('submit', async (e) => {
     submitBtn.disabled = true;
 
     try {
-        await logActivity(activity);
+        const username = localStorage.getItem('currentUser') || '';
+        if (!username) {
+            showNotification('Please log in to log activities', 'error');
+            return;
+        }
+
+        await logActivity(username, activity);
 
         // Show success animation
         submitBtn.innerHTML = '<i class="fas fa-check"></i> Added!';
@@ -150,8 +159,11 @@ function showHealthTip(category, bmi) {
 }
 
 // Enhanced recent logs table
-function updateRecentLogs() {
-    const logs = getRecentLogs();
+async  function updateRecentLogs() {
+    const username = localStorage.getItem('currentUser') || '';
+    if (!username) return;
+
+    const logs = await getRecentLogs(username);
     logsTable.innerHTML = '';
 
     logs.forEach((log, index) => {
