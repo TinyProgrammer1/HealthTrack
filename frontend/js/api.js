@@ -42,8 +42,8 @@ export async function logActivity(username, activity) {
         return { success: false, message: 'Failed to log activity' };
     }
 }
-
 // Fetch recent logs
+
 export async function getRecentLogs(username) {
     try {
         const response = await fetch(`${API_BASE}/user/logs`, {
