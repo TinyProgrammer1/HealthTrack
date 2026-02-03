@@ -3,31 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HealthTrack – Register</title>
+    <title>HealthTrack – Login</title>
     <link rel="stylesheet" href="css/styles.css">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
 
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-card h1 {
+            color: #2d3436;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-card p {
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+
+        .auth-input {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .auth-input i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #636e72;
+        }
+
+        .auth-input input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .auth-btn:hover {
+            background: #00a085;
+        }
+
+        .demo-btn {
+            width: 100%;
+            padding: 15px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .demo-btn:hover {
+            background: #5b4fcf;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .auth-footer a {
+            color: #0984e3;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
+<body>
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- IMPORTANT: Add ID to the form -->
+        <form id="loginForm">
+            <h1><i class="fas fa-heartbeat"></i> HealthTrack</h1>
+            <p>Welcome back! Please login to continue</p>
 
-<div class="card">
-    <form action="">
-        <h1>Login</h1>
-        <p>Welcome back!</p>
-        <!-- input username/password for login -->
-        <div class="input">
-            <i class="bx bx-user"></i>
-            <input type="text"placeholder="Username/Email" required>
-        </div>
-        <div class="input">
-            <i class="bx bx-lock"></i>
-            <input type="password"placeholder="Password" required>
-        </div>
-        <!-- forgot password :( ) -->
-        <div class="forgot-password">
-            <a href="#">Forgot Password</a>
-        </div>
-        <!-- login button -->
-        <button type="submit" class="btn">Login</button>
-        <!-- or create account -->
-         <p>Don't have an account? <a href="./registration.html">Create one now</a></p>
-    </form>
+            <div class="auth-input">
+                <i class="fas fa-user"></i>
+                <!-- IMPORTANT: Add ID to input -->
+                <input type="text" id="login-email" placeholder="Email" required>
+            </div>
+
+            <div class="auth-input">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="login-password" placeholder="Password" required>
+            </div>
+
+            <!-- IMPORTANT: Make sure button type is "submit" -->
+            <button type="submit" class="auth-btn">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="registration.html">Register here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- IMPORTANT: Load auth.js -->
+<script src="js/auth.js"></script>
+</body>
+</html>

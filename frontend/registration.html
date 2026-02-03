@@ -5,44 +5,134 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HealthTrack – Register</title>
     <link rel="stylesheet" href="css/styles.css">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
 
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-card h1 {
+            color: #2d3436;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-card p {
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+
+        .auth-input {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .auth-input i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #636e72;
+        }
+
+        .auth-input input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .auth-btn:hover {
+            background: #00a085;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .auth-footer a {
+            color: #0984e3;
+            text-decoration: none;
+        }
+    </style>
 </head>
-    <div class="card">
-        <form class="">
-        <h1 class="title"><i class="bx bx-heart"></i> HealthTrack</h1>
-        <p>Create your account</p>
+<body>
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- IMPORTANT: Add ID to the form -->
+        <form id="registerForm">
+            <h1><i class="fas fa-heartbeat"></i> Create Account</h1>
+            <p>Start your fitness journey today!</p>
 
-        <!-- username -->
-        <div class="input">
-            <i class="bx bx-user"></i>
-            <input type="text"placeholder="Username" required>
-        </div>
-        <!-- email -->
-        <div class="input">
-            <i class="bx bx-envelope"></i>
-            <input type="email"placeholder="Email" required>
-        </div>
-        <!-- password + confirmation -->
-        <div class="input">
-            <i class="bx bx-lock"></i>
-            <input type="password"placeholder="Password" required>
-        </div>
-        <div class="input">
-            <i class="bx bx-lock"></i>
-            <input type="password"placeholder="Confirm Password" required>
-        </div>
-        <!-- submit button! -->
-        <button type="submit">Register</button>
+            <div class="auth-input">
+                <i class="fas fa-user"></i>
+                <!-- IMPORTANT: Add ID to input -->
+                <input type="text" id="reg-username" placeholder="Username" required>
+            </div>
 
-     
-       <!-- loops back to login.html  -->
-        <p class="login-link">
-            Already have an account?
-            <a href="login.html">Login</a>
-        </p>
-    </form>
+            <div class="auth-input">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="reg-email" placeholder="Email" required>
+            </div>
+
+            <div class="auth-input">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="reg-password" placeholder="Password" required>
+            </div>
+
+            <div class="auth-input">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="reg-confirm-password" placeholder="Confirm Password" required>
+            </div>
+
+            <!-- IMPORTANT: Make sure button type is "submit" -->
+            <button type="submit" class="auth-btn">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Login here</a></p>
+                <p><a href="index.html">← Back to Dashboard</a></p>
+            </div>
+        </form>
     </div>
 </div>
+
+<!-- IMPORTANT: Load auth.js -->
+<script src="js/auth.js"></script>
 </body>
 </html>
