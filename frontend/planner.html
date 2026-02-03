@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack – Activity Planner</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+<div class="container center">
+    <div class="card">
+        <h1>Activity Planner</h1>
+        <p>Plan and adjust your upcoming activities</p>
+
+        <!-- Planner Form -->
+        <form id="planner-form">
+            <div class="input">
+                <i class="bx bx-run"></i>
+                <input type="text" placeholder="Activity name" required>
+            </div>
+
+            <div class="input">
+                <i class="bx bx-calendar"></i>
+                <input type="date" required>
+            </div>
+
+            <div class="input">
+                <i class="bx bx-time"></i>
+                <input type="time" required>
+            </div>
+
+            <div class="input">
+                <i class="bx bx-stopwatch"></i>
+                <input type="number" placeholder="Duration (minutes)" required>
+            </div>
+
+            <button type="submit" class="btn">Add to Planner</button>
+        </form>
+
+        <!-- Planned Activities -->
+        <div class="planner-list">
+            <h3>Scheduled Activities</h3>
+            <ul id="planner-items">
+                <!-- JS will populate this -->
+            </ul>
+        </div>
+
+        <p style="margin-top: 15px;">
+            <a href="index.html">← Back to Dashboard</a>
+        </p>
+    </div>
+</div>
+
+<script src="js/planner.js"></script>
+</body>
+</html>
