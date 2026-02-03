@@ -11,7 +11,7 @@
 
 <body>
 <div class="container center">
-    <div class="card">
+    <div class="card planner-card">
         <h1>Activity Planner</h1>
         <p>Plan and adjust your upcoming activities</p>
 
@@ -19,25 +19,25 @@
         <form id="planner-form">
             <div class="input">
                 <i class="bx bx-run"></i>
-                <input type="text" placeholder="Activity name" required>
+                <input type="text" id="activity-name" placeholder="Activity name" required>
             </div>
 
             <div class="input">
                 <i class="bx bx-calendar"></i>
-                <input type="date" required>
+                <input type="date" id="activity-date" required>
             </div>
 
             <div class="input">
                 <i class="bx bx-time"></i>
-                <input type="time" required>
+                <input type="time" id="activity-time" required>
             </div>
 
             <div class="input">
                 <i class="bx bx-stopwatch"></i>
-                <input type="number" placeholder="Duration (minutes)" required>
+                <input type="number" id="activity-duration" placeholder="Duration (minutes)" required>
             </div>
 
-            <button type="submit" class="btn">Add to Planner</button>
+            <button type="submit" class="primary-btn">Add to Planner</button>
         </form>
 
         <!-- Planned Activities -->
@@ -55,5 +55,7 @@
 </div>
 
 <script src="js/planner.js"></script>
+
 </body>
 </html>
+
