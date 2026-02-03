@@ -16,14 +16,14 @@ public class SimpleServer {
             if (exchange.getRequestMethod().equalsIgnoreCase("POST")) {
                 String body = new String(exchange.getRequestBody().readAllBytes());
 
-                String response = HelloController.handleAddActivity(body);
+                String response = controller.HelloController.handleAddActivity(body);
                 exchange.sendResponseHeaders(200, response.length());
 
                 OutputStream os = exchange.getResponseBody();
                 os.write(response.getBytes());
                 os.close();
             }else if (exchange.getRequestMethod().equalsIgnoreCase("GET")) {
-                String response = HelloController.handleGetActivities();
+                String response = controller.HelloController.handleGetActivities();
                 exchange.sendResponseHeaders(200, response.length());
 
                 OutputStream os = exchange.getResponseBody();
