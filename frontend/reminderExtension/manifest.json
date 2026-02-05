@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "[TEMP EXTENSION NAME]",
+  "version": "1.0",
+  "description": "Shows a reminder notification when the browser opens.",
+  "permissions": [
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
