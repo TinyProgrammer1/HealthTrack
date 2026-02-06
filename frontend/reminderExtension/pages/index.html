@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack – Fitness Dashboard</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+<!-- Animated Background Elements -->
+<div class="bg-elements">
+    <div class="bg-circle" style="top: 10%; left: 5%; background: rgba(108, 99, 255, 0.1);"></div>
+    <div class="bg-circle" style="top: 60%; right: 10%; background: rgba(255, 101, 132, 0.08);"></div>
+    <div class="bg-circle" style="bottom: 20%; left: 15%; background: rgba(54, 211, 153, 0.06);"></div>
+</div>
+
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-heartbeat floating"></i> HealthTrack</h1>
+            <p>Your intelligent fitness companion • Track • Analyze • Transform</p>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user-circle" style="font-size: 1.8rem; color: var(--success);"></i>
+            </div>
+            <div>
+                <div id="username">Alex Johnson</div>
+                <div style="font-size: 0.8rem; opacity: 0.8;">Premium Member</div>
+            </div>
+            <button id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+            <a href="planner.html" class="header-btn">
+                <i class="fas fa-calendar-alt"></i> Planner
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <!-- Activity Summary -->
+        <section class="card summary">
+            <h2><i class="fas fa-chart-line"></i> Weekly Performance</h2>
+            <p class="card-subtitle">Your fitness journey at a glance</p>
+
+            <div class="summary-stats">
+                <div class="stat">
+                    <h3>Steps</h3>
+                    <p id="steps-count">8,450</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 70%; background: var(--primary);"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <h3>Active Minutes</h3>
+                    <p id="active-mins">45</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%; background: var(--success);"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <h3>Calories Burned</h3>
+                    <p id="calories-burned">420</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%; background: var(--warning);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                <div class="trend">
+                    <i class="fas fa-arrow-up" style="color: var(--success);"></i>
+                    <span>12% increase from last week</span>
+                </div>
+                <button id="refresh-summary">
+                    <i class="fas fa-sync-alt"></i> Refresh Dashboard
+                </button>
+            </div>
+        </section>
+
+        <!-- Quick Log Activity -->
+        <section class="card log-activity">
+            <h2><i class="fas fa-running"></i> Log New Activity</h2>
+            <p class="card-subtitle">Track your workout in seconds</p>
+
+            <form id="activity-form">
+                <div class="form-group">
+                    <input type="text" id="activity-name" placeholder="🏃‍♂️ What activity did you do?" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="number" id="activity-duration" placeholder="⏱️ Duration (min)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="activity-calories" placeholder="🔥 Calories burned" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    <i class="fas fa-plus-circle"></i> Add Activity
+                </button>
+            </form>
+        </section>
+
+        <!-- BMI Calculator -->
+        <section class="card bmi-calculator">
+            <h2><i class="fas fa-weight-scale"></i> Health Metrics</h2>
+            <p class="card-subtitle">Calculate your BMI instantly</p>
+
+            <form id="bmi-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="number" id="height" placeholder="📏 Height (cm)" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="weight" placeholder="⚖️ Weight (kg)" step="0.1" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="secondary-btn">
+                    <i class="fas fa-calculator"></i> Calculate BMI
+                </button>
+            </form>
+
+            <div class="bmi-result" id="bmi-result">
+                <div class="bmi-value">
+                    <span class="label">Your BMI:</span>
+                    <span class="value">--</span>
+                </div>
+                <div class="bmi-category">
+                    <span class="category">Enter your details</span>
+                </div>
+                <div class="bmi-scale">
+                    <div class="scale-segment underweight">Underweight</div>
+                    <div class="scale-segment normal">Normal</div>
+                    <div class="scale-segment overweight">Overweight</div>
+                    <div class="scale-segment obese">Obese</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Challenges -->
+        <section class="card reminders">
+            <h2><i class="fas fa-trophy"></i> Daily Challenges</h2>
+            <p class="card-subtitle">Complete challenges to earn rewards</p>
+
+            <ul id="reminders-list">
+                <li>
+                    <i class="fas fa-glass-water"></i>
+                    <div>
+                        <div class="challenge-title">Hydration Hero</div>
+                        <div class="challenge-desc">Drink 2L of water today</div>
+                        <div class="progress-bar small">
+                            <div class="progress-fill" style="width: 75%; background: var(--info);"></div>
+                        </div>
+                    </div>
+                    <span class="challenge-points">+50 pts</span>
+                </li>
+                <li>
+                    <i class="fas fa-dumbbell"></i>
+                    <div>
+                        <div class="challenge-title">Cardio Champion</div>
+                        <div class="challenge-desc">Complete 30-min cardio session</div>
+                        <div class="progress-bar small">
+                            <div class="progress-fill" style="width: 40%; background: var(--success);"></div>
+                        </div>
+                    </div>
+                    <span class="challenge-points">+100 pts</span>
+                </li>
+                <li>
+                    <i class="fas fa-apple-alt"></i>
+                    <div>
+                        <div class="challenge-title">Nutrition Master</div>
+                        <div class="challenge-desc">Log all meals for the day</div>
+                        <div class="progress-bar small">
+                            <div class="progress-fill" style="width: 25%; background: var(--warning);"></div>
+                        </div>
+                    </div>
+                    <span class="challenge-points">+75 pts</span>
+                </li>
+            </ul>
+
+            <button id="add-challenge">
+                <i class="fas fa-plus"></i> Create Custom Challenge
+            </button>
+
+            <div class="points-summary">
+                <i class="fas fa-medal" style="color: var(--warning);"></i>
+                <span>Total Points: <strong>1,250</strong></span>
+            </div>
+        </section>
+        <!-- Recent Activity Logs -->
+        <section class="card recent-logs">
+            <div class="card-header">
+                <h2><i class="fas fa-history"></i> Recent Activities</h2>
+                <div class="date-filter">
+                    <select>
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Custom range</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Type</th>
+                        <th>Duration</th>
+                        <th>Calories</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="logs-table">
+                    <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <div class="summary">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Total this week: <strong>4 activities</strong> • <strong>165 min</strong> • <strong>1,250 cal</strong></span>
+                </div>
+                <button class="export-btn">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-heartbeat" style="color: var(--primary); font-size: 2rem;"></i>
+                <h3>HealthTrack</h3>
+            </div>
+            <p>Transform your fitness journey with intelligent tracking</p>
+            <div class="footer-info">
+                <p><i class="fas fa-heart" style="color: var(--secondary);"></i> Built for our CSC301 Project</p>
+            </div>
+            <div class="footer-social">
+                <i class="fab fa-github"></i>
+                <i class="fab fa-figma"></i>
+                <i class="fas fa-code"></i>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- JavaScript Files -->
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bmi.js"></script>
+
+<!-- Add this to styles.css or as inline styles -->
+<style>
+    /* Additional styles for the enhanced UI */
+    .card-subtitle {
+        color: var(--gray);
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 3px;
+        margin-top: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar.small {
+        height: 4px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+    }
+
+    .summary-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+    }
+
+    .trend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--success);
+        font-size: 0.9rem;
+    }
+
+    .primary-btn {
+        background: linear-gradient(to right, var(--primary), #8A84FF);
+    }
+
+    .secondary-btn {
+        background: linear-gradient(to right, var(--info), #6C8CE6);
+    }
+
+    .bmi-result {
+        margin-top: 25px;
+        padding: 20px;
+        background: rgba(108, 99, 255, 0.05);
+        border-radius: 15px;
+    }
+
+    .bmi-value {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .bmi-value .value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--dark);
+    }
+
+    .bmi-scale {
+        display: flex;
+        margin-top: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .scale-segment {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .underweight { background: #4A90E2; }
+    .normal { background: #36D399; }
+    .overweight { background: #FFB347; }
+    .obese { background: #FF6584; }
+
+    .challenge-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .challenge-desc {
+        font-size: 0.85rem;
+        color: var(--gray);
+        margin-bottom: 5px;
+    }
+
+    .challenge-points {
+        background: rgba(255, 182, 72, 0.2);
+        color: var(--warning);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .points-summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 12px;
+        background: rgba(255, 182, 72, 0.1);
+        border-radius: 10px;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .date-filter select {
+        width: auto;
+        padding: 10px 15px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 15px;
+    }
+
+    .table-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    .export-btn {
+        width: auto;
+        padding: 10px 25px;
+        background: linear-gradient(to right, var(--dark), #4A4A8A);
+    }
+
+    .footer-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .footer-social {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+        font-size: 1.5rem;
+        color: var(--gray);
+    }
+
+    .footer-social i {
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .footer-social i:hover {
+        color: var(--primary);
+        transform: translateY(-3px);
+    }
+
+    .bg-circle {
+        position: fixed;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        z-index: -1;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .bg-circle:nth-child(2) {
+        animation-delay: 2s;
+    }
+
+    .bg-circle:nth-child(3) {
+        animation-delay: 4s;
+    }
+
+</style>
+</body>
+</html>
