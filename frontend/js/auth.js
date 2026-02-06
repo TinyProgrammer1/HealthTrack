@@ -1,6 +1,7 @@
-// SUPER SIMPLE AUTH - Just redirects to dashboard
+// UPDATED AUTH - Calls backend endpoints properly
 document.addEventListener('DOMContentLoaded', function() {
     console.log('HealthTrack Auth Loaded');
+    const BACKEND_URL = 'http://localhost:8080';
 
     // Check if already logged in
     const user = localStorage.getItem('healthtrack_user');
@@ -9,69 +10,113 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('username').textContent = userData.username;
     }
 
-    // Setup login form
+    // ========== LOGIN FORM ==========
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
         console.log('Found login form');
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault(); // Stop form from refreshing page
-            console.log('Login button clicked!');
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-            // Get email or use default
-            const emailInput = document.getElementById('login-email');
-            const email = emailInput ? emailInput.value : 'Demo User';
+            const usernameInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
 
-            // Save user to localStorage
-            localStorage.setItem('healthtrack_user', JSON.stringify({
-                username: email.split('@')[0] || 'Demo User',
-                email: email,
-                loggedIn: true
-            }));
+            // Use input value as username (or get from email)
+            const username = usernameInput ? usernameInput.value.split('@')[0] : '';
+            const password = passwordInput ? passwordInput.value : '';
 
-            console.log('Saved user, redirecting to dashboard...');
+            console.log('Attempting login for:', username);
 
-            // Redirect to dashboard IMMEDIATELY
-            window.location.href = 'index.html';
+            // CALL THE BACKEND /login ENDPOINT
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+                });
+
+                const responseText = await response.text();
+                console.log('Login response:', response.status, responseText);
+
+                if (response.ok) {
+                    // ✅ Backend says login is valid
+                    localStorage.setItem('healthtrack_user', JSON.stringify({
+                        username: username,
+                        email: usernameInput?.value || `${username}@example.com`,
+                        loggedIn: true
+                    }));
+
+                    // Show success and redirect
+                    // alert('✅ Login successful!');
+                    window.location.href = 'index.html';
+
+                } else {
+                    // ❌ Backend says login failed
+                    alert(`❌ Login failed: ${responseText}`);
+                }
+
+            } catch (error) {
+                console.error('Network error:', error);
+                alert('❌ Cannot connect to server. Please make sure backend is running on http://localhost:8080');
+            }
         });
     }
 
-    // Setup registration form
+    // ========== REGISTRATION FORM ==========
     const registerForm = document.getElementById('registerForm');
     if (registerForm) {
         console.log('Found registration form');
-        registerForm.addEventListener('submit', function(e) {
+        registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            console.log('Register button clicked!');
 
-            // Get username or use default
-            const usernameInput = document.getElementById('reg-username');
-            const username = usernameInput ? usernameInput.value : 'New User';
+            const username = document.getElementById('reg-username')?.value;
+            const password = document.getElementById('reg-password')?.value;
+            const confirmPassword = document.getElementById('reg-confirm-password')?.value;
 
-            // Save user
-            localStorage.setItem('healthtrack_user', JSON.stringify({
-                username: username,
-                email: document.getElementById('reg-email')?.value || 'user@example.com',
-                loggedIn: true
-            }));
+            // Basic validation
+            if (password !== confirmPassword) {
+                alert('❌ Passwords do not match!');
+                return;
+            }
 
-            console.log('Saved new user, redirecting...');
+            console.log('Attempting registration for:', username);
 
-            // Redirect to dashboard
-            window.location.href = 'index.html';
-        });
-    }
+            // CALL THE BACKEND /register ENDPOINT
+            try {
+                const response = await fetch(`${BACKEND_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+                });
 
-    // Demo login button
-    const demoBtn = document.getElementById('demoLogin');
-    if (demoBtn) {
-        demoBtn.addEventListener('click', function() {
-            console.log('Demo login clicked');
-            localStorage.setItem('healthtrack_user', JSON.stringify({
-                username: 'Demo User',
-                email: 'demo@healthtrack.com',
-                loggedIn: true
-            }));
-            window.location.href = 'index.html';
+                const responseText = await response.text();
+                console.log('Registration response:', response.status, responseText);
+
+                if (response.ok) {
+                    // ✅ Registration successful
+                    alert('✅ Account created successfully! You can now log in.');
+                    registerForm.reset();
+
+                    // Redirect to login page
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1000);
+
+                } else if (response.status === 409) {
+                    // ❌ User already exists
+                    alert('❌ Username already exists. Please choose another.');
+                } else {
+                    // ❌ Other error
+                    alert(`❌ Registration failed: ${responseText}`);
+                }
+
+            } catch (error) {
+                console.error('Network error:', error);
+                alert('❌ Cannot connect to server. Please make sure backend is running on http://localhost:8080');
+            }
         });
     }
 
@@ -86,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Check if should redirect to login
+    // Check if it should redirect to login
     if (!user && window.location.pathname.includes('index.html')) {
         console.log('Not logged in, redirecting to login page');
         window.location.href = 'login.html';

@@ -1,9 +1,11 @@
 package src.server;
 
 import com.sun.net.httpserver.HttpServer;
+import src.controller.UserController;
+
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
-import src.controller.UserController;
+
 
 public class SimpleServer {
     public static void main(String[] args) throws Exception {
@@ -16,14 +18,14 @@ public class SimpleServer {
             if (exchange.getRequestMethod().equalsIgnoreCase("POST")) {
                 String body = new String(exchange.getRequestBody().readAllBytes());
 
-                String response = controller.HelloController.handleAddActivity(body);
+                String response = src.controller.HelloController.handleAddActivity(body);
                 exchange.sendResponseHeaders(200, response.length());
 
                 OutputStream os = exchange.getResponseBody();
                 os.write(response.getBytes());
                 os.close();
             }else if (exchange.getRequestMethod().equalsIgnoreCase("GET")) {
-                String response = controller.HelloController.handleGetActivities();
+                String response = src.controller.HelloController.handleGetActivities();
                 exchange.sendResponseHeaders(200, response.length());
 
                 OutputStream os = exchange.getResponseBody();
