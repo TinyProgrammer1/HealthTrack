@@ -29,14 +29,16 @@ chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) =
     if (buttonIndex === 0) {
         // Button 0: Open Main Website in a Tab
         chrome.tabs.create({ 
-            url: 'http://localhost:8080/index.html' // TEMP, currently redirects to local index.html
+            //url: 'http://localhost:8080/index.html' // TEMP, currently redirects to local index.html
+            url: chrome.runtime.getURL('pages/index.html')
         });
         // chrome.tabs.create({ url: 'https://www.your-website.com' });
     } 
     else if (buttonIndex === 1) {
         // Button 1: Open "Mini-View" in a specific small window
         chrome.windows.create({
-            url: 'http://localhost:8080/pages/planner.html', // TEMP, currently opens a smaller window to planner.html
+            // url: 'http://localhost:8080/pages/planner.html', // TEMP, currently opens a smaller window to planner.html
+            url: chrome.runtime.getURL('pages/quickAdd.html'), 
             type: 'popup',
             width: 400,
             height: 600,
