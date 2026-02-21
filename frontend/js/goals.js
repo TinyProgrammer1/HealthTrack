@@ -1,12 +1,28 @@
 // Goals & Challenges - US07
-// Handles daily/weekly goals and challenges
+// Handles daily/weekly goals and challenges - NOW USER-SPECIFIC
 
 let goals = [];
-let totalPoints = 1250;
+let totalPoints = 0;
+let currentUser = null;
 
 // Load goals from localStorage
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Goals Tracker Initialized');
+
+    // Get current user from localStorage
+    const userData = localStorage.getItem('healthtrack_user') || sessionStorage.getItem('healthtrack_user');
+    if (userData) {
+        currentUser = JSON.parse(userData);
+        console.log('Current user:', currentUser.username);
+    } else {
+        console.log('No user logged in');
+        // Redirect to login if on dashboard
+        if (window.location.pathname.includes('index.html')) {
+            window.location.href = 'login.html';
+        }
+        return;
+    }
+
     loadGoals();
     loadPoints();
     setupGoalsEventListeners();
@@ -14,59 +30,68 @@ document.addEventListener('DOMContentLoaded', function() {
     updatePoints();
 });
 
-// Load goals from localStorage
+// Get user-specific storage key
+function getUserStorageKey(baseKey) {
+    if (!currentUser) return baseKey;
+    return `${baseKey}_${currentUser.username}`;
+}
+
+// Load goals from localStorage (user-specific)
 function loadGoals() {
-    const savedGoals = localStorage.getItem('healthtrack_goals');
+    if (!currentUser) {
+        goals = [];
+        return;
+    }
+
+    const storageKey = getUserStorageKey('healthtrack_goals');
+    const savedGoals = localStorage.getItem(storageKey);
+
     if (savedGoals) {
         goals = JSON.parse(savedGoals);
+        console.log(`Loaded ${goals.length} goals for user ${currentUser.username}`);
     } else {
-        // Sample goals for demo
-        goals = getSampleGoals();
+        goals = []; // Empty for new users - NO SAMPLE DATA
+        console.log(`No goals found for user ${currentUser.username}, starting fresh`);
     }
 }
 
-// Load points from localStorage
+// Load points from localStorage (user-specific)
 function loadPoints() {
-    const savedPoints = localStorage.getItem('healthtrack_points');
+    if (!currentUser) return;
+
+    const storageKey = getUserStorageKey('healthtrack_points');
+    const savedPoints = localStorage.getItem(storageKey);
+
     if (savedPoints) {
         totalPoints = parseInt(savedPoints);
+        console.log(`Loaded ${totalPoints} points for user ${currentUser.username}`);
+    } else {
+        totalPoints = 0; // Start with 0 points for new user
+        console.log(`No points found for user ${currentUser.username}, starting at 0`);
     }
 }
 
-// Sample goals for demo
-function getSampleGoals() {
-    const today = new Date().toISOString().split('T')[0];
+// Save goals to localStorage (user-specific)
+function saveGoals() {
+    if (!currentUser) return;
 
-    return [
-        {
-            id: Date.now() - 5000,
-            text: 'Morning jog (30 min)',
-            type: 'daily',
-            completed: false,
-            date: today
-        },
-        {
-            id: Date.now() - 4000,
-            text: 'Drink 8 glasses of water',
-            type: 'daily',
-            completed: true,
-            date: today
-        },
-        {
-            id: Date.now() - 3000,
-            text: 'Run 20km total',
-            type: 'weekly',
-            completed: false,
-            date: today
-        },
-        {
-            id: Date.now() - 2000,
-            text: 'Complete 3 workouts',
-            type: 'weekly',
-            completed: false,
-            date: today
-        }
-    ];
+    const storageKey = getUserStorageKey('healthtrack_goals');
+    localStorage.setItem(storageKey, JSON.stringify(goals));
+    console.log(`Goals saved for user ${currentUser.username}`);
+}
+
+// Update total points display and save (user-specific)
+function updatePoints() {
+    const pointsElement = document.getElementById('total-points');
+    if (pointsElement) {
+        pointsElement.textContent = totalPoints;
+    }
+
+    // Save points to localStorage (user-specific)
+    if (currentUser) {
+        const storageKey = getUserStorageKey('healthtrack_points');
+        localStorage.setItem(storageKey, totalPoints);
+    }
 }
 
 // Setup ALL event listeners
@@ -178,8 +203,13 @@ function showWeeklyGoals() {
 
 // Handle adding a new goal
 function handleAddGoal(e) {
-    e.preventDefault();
+    e.preventDefault();  // This prevents page refresh
     console.log('Add goal form submitted');
+
+    if (!currentUser) {
+        alert('Please log in to add goals');
+        return;
+    }
 
     const goalInput = document.getElementById('goal-input');
     if (!goalInput) {
@@ -204,6 +234,7 @@ function handleAddGoal(e) {
         type: goalType,
         completed: false,
         date: new Date().toISOString().split('T')[0]
+        // No need to store userId since we use user-specific storage keys
     };
 
     console.log('New goal added:', newGoal);
@@ -218,11 +249,7 @@ function handleAddGoal(e) {
     showNotification(`✅ Added ${goalType} goal: ${goalText}`, 'success');
 }
 
-// Save goals to localStorage
-function saveGoals() {
-    localStorage.setItem('healthtrack_goals', JSON.stringify(goals));
-    console.log('Goals saved to localStorage');
-}
+// Save goals to localStorage (user-specific) - already updated above
 
 // Render all goals
 function renderGoals() {
@@ -415,17 +442,6 @@ function refreshChallenges() {
     setupChallengeButtons();
 
     showNotification('✨ New challenges loaded!', 'info');
-}
-
-// Update total points display
-function updatePoints() {
-    const pointsElement = document.getElementById('total-points');
-    if (pointsElement) {
-        pointsElement.textContent = totalPoints;
-    }
-
-    // Save points to localStorage
-    localStorage.setItem('healthtrack_points', totalPoints);
 }
 
 // Show notification
