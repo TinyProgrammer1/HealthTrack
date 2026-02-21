@@ -1,13 +1,29 @@
 // Calorie Tracker - US10
-// Handles meal logging, daily totals, and history viewing
+// Handles meal logging, daily totals, and history viewing - NOW USER-SPECIFIC
 
 // Meal data structure
 let meals = [];
 let calorieGoal = 2000; // Default daily goal
+let currentUser = null;
 
 // Load meals from localStorage on page load
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Calorie Tracker Initialized');
+
+    // Get current user
+    const userData = localStorage.getItem('healthtrack_user') || sessionStorage.getItem('healthtrack_user');
+    if (userData) {
+        currentUser = JSON.parse(userData);
+        console.log('Current user:', currentUser.username);
+    } else {
+        console.log('No user logged in');
+        // Redirect to login if on dashboard
+        if (window.location.pathname.includes('index.html')) {
+            window.location.href = 'login.html';
+        }
+        return;
+    }
+
     loadMeals();
     loadCalorieGoal();
     updateCalorieDisplay();
@@ -18,34 +34,64 @@ document.addEventListener('DOMContentLoaded', function() {
     setMaxDateForHistory();
 });
 
-// Load meals from localStorage
+// Get user-specific storage key
+function getUserStorageKey(baseKey) {
+    if (!currentUser) return baseKey; // fallback
+    return `${baseKey}_${currentUser.username}`;
+}
+
+// Load meals from localStorage (user-specific)
 function loadMeals() {
-    const savedMeals = localStorage.getItem('healthtrack_meals');
+    if (!currentUser) {
+        meals = [];
+        return;
+    }
+
+    const storageKey = getUserStorageKey('healthtrack_meals');
+    const savedMeals = localStorage.getItem(storageKey);
+
     if (savedMeals) {
         meals = JSON.parse(savedMeals);
+        console.log(`Loaded ${meals.length} meals for user ${currentUser.username}`);
     } else {
-        // Sample data for demo
-        meals = getSampleMeals();
+        meals = []; // Empty for new users - NO SAMPLE DATA
+        console.log(`No meals found for user ${currentUser.username}, starting fresh`);
     }
 }
 
-// Load calorie goal from localStorage
+// Load calorie goal from localStorage (user-specific)
 function loadCalorieGoal() {
-    const savedGoal = localStorage.getItem('healthtrack_calorie_goal');
+    if (!currentUser) return;
+
+    const storageKey = getUserStorageKey('healthtrack_calorie_goal');
+    const savedGoal = localStorage.getItem(storageKey);
+
     if (savedGoal) {
         calorieGoal = parseInt(savedGoal);
-        const currentGoal = document.getElementById('current-goal');
-        if (currentGoal) currentGoal.textContent = calorieGoal;
-
-        const customGoal = document.getElementById('custom-goal');
-        if (customGoal) customGoal.value = calorieGoal;
+        console.log(`Loaded calorie goal ${calorieGoal} for user ${currentUser.username}`);
+    } else {
+        calorieGoal = 2000; // Default for new users
+        console.log(`No calorie goal found for user ${currentUser.username}, using default 2000`);
     }
+
+    const currentGoal = document.getElementById('current-goal');
+    if (currentGoal) currentGoal.textContent = calorieGoal;
+
+    const customGoal = document.getElementById('custom-goal');
+    if (customGoal) customGoal.value = calorieGoal;
 }
 
-// Save calorie goal to localStorage
+// Save calorie goal to localStorage (user-specific)
 function saveCalorieGoal(goal) {
+    if (!currentUser) {
+        alert('Please log in to save your calorie goal');
+        return;
+    }
+
     calorieGoal = goal;
-    localStorage.setItem('healthtrack_calorie_goal', goal);
+    const storageKey = getUserStorageKey('healthtrack_calorie_goal');
+    localStorage.setItem(storageKey, goal);
+    console.log(`Saved calorie goal ${goal} for user ${currentUser.username}`);
 
     const currentGoal = document.getElementById('current-goal');
     if (currentGoal) currentGoal.textContent = goal;
@@ -65,47 +111,6 @@ function saveCalorieGoal(goal) {
     });
 
     showNotification(`Daily goal updated to ${goal} kcal`, 'success');
-}
-
-// Sample meals for demo
-function getSampleMeals() {
-    const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-
-    return [
-        {
-            id: Date.now() - 100000,
-            name: 'Oatmeal with Berries',
-            type: 'breakfast',
-            calories: 350,
-            date: today,
-            time: '08:30'
-        },
-        {
-            id: Date.now() - 80000,
-            name: 'Grilled Chicken Salad',
-            type: 'lunch',
-            calories: 450,
-            date: today,
-            time: '12:15'
-        },
-        {
-            id: Date.now() - 60000,
-            name: 'Salmon with Vegetables',
-            type: 'dinner',
-            calories: 550,
-            date: yesterday,
-            time: '19:00'
-        },
-        {
-            id: Date.now() - 40000,
-            name: 'Greek Yogurt',
-            type: 'snack',
-            calories: 150,
-            date: yesterday,
-            time: '15:30'
-        }
-    ];
 }
 
 // Setup ALL event listeners
@@ -266,6 +271,11 @@ function handleMealSubmit(e) {
     e.preventDefault();
     console.log('Meal form submitted');
 
+    if (!currentUser) {
+        alert('Please log in to log meals');
+        return;
+    }
+
     const mealName = document.getElementById('meal-name').value;
     const mealType = document.getElementById('meal-type').value;
     const mealCalories = parseInt(document.getElementById('meal-calories').value);
@@ -275,14 +285,15 @@ function handleMealSubmit(e) {
         return;
     }
 
-    // Create new meal
+    // Create new meal with user ID
     const newMeal = {
         id: Date.now(),
         name: mealName,
         type: mealType,
         calories: mealCalories,
         date: new Date().toISOString().split('T')[0],
-        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        userId: currentUser.username
     };
 
     console.log('New meal created:', newMeal);
@@ -290,7 +301,7 @@ function handleMealSubmit(e) {
     // Add to meals array
     meals.push(newMeal);
 
-    // Save to localStorage
+    // Save to localStorage (user-specific)
     saveMeals();
 
     // Update UI
@@ -304,10 +315,13 @@ function handleMealSubmit(e) {
     showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
 }
 
-// Save meals to localStorage
+// Save meals to localStorage (user-specific)
 function saveMeals() {
-    localStorage.setItem('healthtrack_meals', JSON.stringify(meals));
-    console.log('Meals saved to localStorage');
+    if (!currentUser) return;
+
+    const storageKey = getUserStorageKey('healthtrack_meals');
+    localStorage.setItem(storageKey, JSON.stringify(meals));
+    console.log(`Meals saved for user ${currentUser.username}`);
 }
 
 // Update calorie display for today
@@ -341,11 +355,23 @@ function updateCalorieDisplay() {
     }
 
     if (remainingElement) {
-        remainingElement.textContent = `Remaining: ${remainingCalories} kcal`;
+        if (remainingCalories < 0) {
+            remainingElement.textContent = `Over by: ${Math.abs(remainingCalories)} kcal`;
+            remainingElement.style.color = '#FF6584';
+        } else {
+            remainingElement.textContent = `Remaining: ${remainingCalories} kcal`;
+            remainingElement.style.color = '#A0A3BD';
+        }
     }
 
     if (percentageElement) {
         percentageElement.textContent = Math.round(percentage) + '%';
+
+        if (percentage > 100) {
+            percentageElement.style.color = '#FF6584';
+        } else {
+            percentageElement.style.color = '#6C63FF';
+        }
     }
 }
 
@@ -385,7 +411,7 @@ function renderTodayMeals() {
 function createMealItemHTML(meal) {
     const typeIcons = {
         breakfast: '☕',
-        lunch: '🍱',
+        lunch: '🥗',
         dinner: '🍽️',
         snack: '🍎'
     };
@@ -409,6 +435,8 @@ function createMealItemHTML(meal) {
 
 // Delete a meal
 function deleteMeal(mealId) {
+    if (!currentUser) return;
+
     if (confirm('Delete this meal?')) {
         meals = meals.filter(meal => meal.id !== mealId);
         saveMeals();
