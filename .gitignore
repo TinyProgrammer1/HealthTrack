@@ -1,0 +1,21 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+
+# Compiled Java classes
+*.class
+out/
+
+
+# SQLite database
+*.db
+
+
+# External libraries
+*.jar
+backend/libs/
+
+
+# macOS junk
+.DS_Store

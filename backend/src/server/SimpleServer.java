@@ -5,10 +5,12 @@ import src.controller.UserController;
 
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import src.controller.UserDatabase;
 
 
 public class SimpleServer {
     public static void main(String[] args) throws Exception {
+        UserDatabase.initialize(); // creates our table
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/activities", exchange -> {
