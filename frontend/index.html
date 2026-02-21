@@ -195,6 +195,120 @@
                 <span>Total Points: <strong>1,250</strong></span>
             </div>
         </section>
+
+        <!-- Calorie Intake Tracker - US10 -->
+        <section class="card calorie-tracker">
+            <h2><i class="fas fa-utensils"></i> Daily Calorie Intake</h2>
+            <p class="card-subtitle">Track what you eat to stay mindful</p>
+
+            <!-- Calorie Goal Settings - NEW SECTION -->
+            <div class="goal-settings">
+                <div class="goal-display" id="goal-display">
+                    <span class="label">Daily Goal:</span>
+                    <span class="value" id="current-goal">2000</span>
+                    <span class="unit">kcal</span>
+                    <button class="edit-goal-btn" id="edit-goal-btn">
+                        <i class="fas fa-pencil-alt"></i> Edit
+                    </button>
+                </div>
+
+                <div class="goal-editor" id="goal-editor" style="display: none;">
+                    <div class="goal-input-group">
+                        <input type="number" id="custom-goal" min="500" max="5000" step="50" value="2000">
+                        <span class="unit">kcal</span>
+                    </div>
+                    <div class="goal-buttons">
+                        <button class="save-goal-btn" id="save-goal">
+                            <i class="fas fa-check"></i> Save
+                        </button>
+                        <button class="cancel-goal-btn" id="cancel-goal">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick preset goals -->
+                <div class="preset-goals">
+                    <button class="preset-btn" data-goal="1500">1,500</button>
+                    <button class="preset-btn" data-goal="2000">2,000</button>
+                    <button class="preset-btn" data-goal="2200">2,200</button>
+                    <button class="preset-btn" data-goal="2500">2,500</button>
+                    <button class="preset-btn" data-goal="3000">3,000</button>
+                </div>
+            </div>
+
+            <!-- Today's Total Calories (original) -->
+            <div class="calorie-summary">
+                <div class="total-calories">
+                    <span class="label">Today's Total:</span>
+                    <span class="value" id="total-calories">0</span>
+                    <span class="unit">kcal</span>
+                </div>
+                <div class="calorie-progress">
+                    <div class="progress-bar large">
+                        <div class="progress-fill" id="calorie-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <span class="goal-text" id="remaining-calories">Remaining: 2000 kcal</span>
+                    <span class="percentage-text" id="percentage-text">0%</span>
+                </div>
+            </div>
+
+            <!-- Add Meal Form (original) -->
+            <form id="meal-form" class="meal-form">
+                <h3><i class="fas fa-plus-circle"></i> Log a Meal</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" id="meal-name" placeholder="What did you eat?" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <select id="meal-type" required>
+                            <option value="">Select meal type</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="snack">Snack</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="meal-calories" placeholder="Calories" min="0" required>
+                    </div>
+                </div>
+                <button type="submit" class="primary-btn">
+                    <i class="fas fa-save"></i> Log Meal
+                </button>
+            </form>
+
+            <!-- Today's Meals List (original) -->
+            <div class="today-meals">
+                <h3><i class="fas fa-list"></i> Today's Meals</h3>
+                <div id="today-meals-list" class="meals-list">
+                    <!-- Filled by JavaScript -->
+                    <p class="empty-message">No meals logged today. Add your first meal above!</p>
+                </div>
+            </div>
+
+            <!-- Previous Days Dropdown (original) -->
+            <div class="previous-days">
+                <button class="secondary-btn" id="toggle-history">
+                    <i class="fas fa-history"></i> View Previous Days
+                </button>
+                <div id="history-section" class="history-section" style="display: none;">
+                    <div class="date-selector">
+                        <input type="date" id="history-date" max="">
+                        <button class="small-btn" id="load-history">
+                            <i class="fas fa-search"></i> Load
+                        </button>
+                    </div>
+                    <div id="history-meals-list" class="meals-list">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                    <div id="history-total" class="history-total"></div>
+                </div>
+            </div>
+        </section>
+
         <!-- Recent Activity Logs -->
         <section class="card recent-logs">
             <div class="card-header">
@@ -460,5 +574,6 @@
     }
 
 </style>
-</body>
+<!-- Calorie Tracker Script -->
+<script src="js/calorie_tracker.js"></script></body>
 </html>

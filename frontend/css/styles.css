@@ -694,12 +694,393 @@ td {
     text-decoration: underline;
 }
 
-/* Demo user badge */
-.demo-badge {
-    padding: 2px 8px;
-    background: #6c5ce7;
-    color: white;
+/* ===== CALORIE TRACKER STYLES ===== */
+.calorie-tracker {
+    grid-column: span 4;
+    background: linear-gradient(135deg, #ffffff 0%, #fff5f0 100%);
+}
+
+.calorie-summary {
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 101, 132, 0.1);
+}
+
+.total-calories {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.total-calories .label {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.total-calories .value {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--secondary);
+    line-height: 1;
+}
+
+.total-calories .unit {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.calorie-progress {
+    margin-top: 10px;
+}
+
+.progress-bar.large {
+    height: 12px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.goal-text {
+    font-size: 0.85rem;
+    color: var(--gray);
+    display: block;
+    text-align: right;
+}
+
+.meal-form {
+    background: #f8f9ff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.meal-form h3 {
+    color: var(--dark);
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.today-meals, .previous-days {
+    margin-top: 25px;
+}
+
+.today-meals h3, .previous-days h3 {
+    color: var(--dark);
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meals-list {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 15px;
+    min-height: 100px;
+}
+
+.meal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: white;
     border-radius: 10px;
+    margin-bottom: 8px;
+    transition: var(--transition);
+    border-left: 4px solid var(--secondary);
+}
+
+.meal-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.meal-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.meal-type-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.meal-type-icon.breakfast { background: #FFB347; }
+.meal-type-icon.lunch { background: #36D399; }
+.meal-type-icon.dinner { background: #4A90E2; }
+.meal-type-icon.snack { background: #FF6584; }
+
+.meal-details h4 {
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+.meal-details p {
     font-size: 0.8rem;
-    margin-left: 10px;
+    color: var(--gray);
+}
+
+.meal-calories {
+    font-weight: 600;
+    color: var(--secondary);
+}
+
+.delete-meal {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    width: auto;
+    transition: var(--transition);
+}
+
+.delete-meal:hover {
+    background: rgba(255, 101, 132, 0.1);
+    color: var(--secondary);
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--gray);
+    padding: 20px;
+    font-size: 0.9rem;
+}
+
+.date-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.date-selector input {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+.small-btn {
+    background: linear-gradient(to right, var(--info), #6C8CE6);
+    padding: 10px 20px;
+    width: auto;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.history-total {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(255, 101, 132, 0.1);
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--secondary);
+}
+
+@media (max-width: 1200px) {
+    .calorie-tracker {
+        grid-column: span 6;
+    }
+}
+
+@media (max-width: 768px) {
+    .calorie-tracker {
+        grid-column: span 12;
+    }
+}
+
+/*.dashboard {*/
+/*    display: grid;*/
+/*    grid-template-columns: repeat(12, 1fr);*/
+/*    gap: 25px;*/
+/*    margin-bottom: 30px;*/
+/*}*/
+
+/*!* Make sure cards span properly *!*/
+/*.summary { grid-column: span 4; }*/
+/*.log-activity { grid-column: span 4; }*/
+/*.bmi-calculator { grid-column: span 4; }*/
+/*.reminders { grid-column: span 4; }*/
+/*.calorie-tracker { grid-column: span 4; }*/
+/*.recent-logs { grid-column: span 12; }*/
+
+/* ===== CALORIE GOAL SELECTOR STYLES ===== */
+.goal-settings {
+    background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 2px solid rgba(108, 99, 255, 0.1);
+}
+
+.goal-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.goal-display .label {
+    color: var(--gray);
+    font-size: 0.95rem;
+}
+
+.goal-display .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.edit-goal-btn {
+    background: rgba(108, 99, 255, 0.1);
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    color: var(--primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    width: auto;
+    transition: var(--transition);
+}
+
+.edit-goal-btn:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.goal-editor {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.goal-input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.goal-input-group input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #E2E8F0;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.goal-input-group .unit {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.goal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.save-goal-btn, .cancel-goal-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    width: auto;
+}
+
+.save-goal-btn {
+    background: var(--success);
+    color: white;
+}
+
+.save-goal-btn:hover {
+    background: #2db87f;
+}
+
+.cancel-goal-btn {
+    background: #e0e0e0;
+    color: var(--dark);
+}
+
+.cancel-goal-btn:hover {
+    background: #d0d0d0;
+}
+
+.preset-goals {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.preset-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 8px 12px;
+    background: white;
+    border: 2px solid rgba(108, 99, 255, 0.2);
+    border-radius: 20px;
+    color: var(--dark);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+    width: auto;
+}
+
+.preset-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.preset-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.goal-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.9rem;
+}
+
+.remaining-text {
+    color: var(--gray);
+}
+
+.percentage-text {
+    font-weight: 600;
+    color: var(--primary);
 }
