@@ -14,8 +14,6 @@ out/
 
 # External libraries
 *.jar
-backend/libs/
-
 
 # macOS junk
 .DS_Store
