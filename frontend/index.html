@@ -145,54 +145,50 @@
             </div>
         </section>
 
-        <!-- Daily Challenges -->
-        <section class="card reminders">
-            <h2><i class="fas fa-trophy"></i> Daily Challenges</h2>
-            <p class="card-subtitle">Complete challenges to earn rewards</p>
+        <!-- Goals & Challenges -->
+        <section class="card goals-card">
+            <h2><i class="fas fa-bullseye"></i> My Goals & Challenges</h2>
+            <p class="card-subtitle">Set daily/weekly goals and track your progress</p>
 
-            <ul id="reminders-list">
-                <li>
-                    <i class="fas fa-glass-water"></i>
-                    <div>
-                        <div class="challenge-title">Hydration Hero</div>
-                        <div class="challenge-desc">Drink 2L of water today</div>
-                        <div class="progress-bar small">
-                            <div class="progress-fill" style="width: 75%; background: var(--info);"></div>
-                        </div>
-                    </div>
-                    <span class="challenge-points">+50 pts</span>
-                </li>
-                <li>
-                    <i class="fas fa-dumbbell"></i>
-                    <div>
-                        <div class="challenge-title">Cardio Champion</div>
-                        <div class="challenge-desc">Complete 30-min cardio session</div>
-                        <div class="progress-bar small">
-                            <div class="progress-fill" style="width: 40%; background: var(--success);"></div>
-                        </div>
-                    </div>
-                    <span class="challenge-points">+100 pts</span>
-                </li>
-                <li>
-                    <i class="fas fa-apple-alt"></i>
-                    <div>
-                        <div class="challenge-title">Nutrition Master</div>
-                        <div class="challenge-desc">Log all meals for the day</div>
-                        <div class="progress-bar small">
-                            <div class="progress-fill" style="width: 25%; background: var(--warning);"></div>
-                        </div>
-                    </div>
-                    <span class="challenge-points">+75 pts</span>
-                </li>
-            </ul>
+            <!-- Goal Type Selector -->
+            <div class="goal-type-selector">
+                <button class="goal-type-btn active" id="daily-goal-btn">Daily Goals</button>
+                <button class="goal-type-btn" id="weekly-goal-btn">Weekly Goals</button>
+            </div>
 
-            <button id="add-challenge">
-                <i class="fas fa-plus"></i> Create Custom Challenge
-            </button>
+            <!-- Add New Goal Form -->
+            <form id="goal-form" class="goal-form">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 3;">
+                        <input type="text" id="goal-input" placeholder="Enter your goal (e.g., Run 5km)" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <button type="submit" class="primary-btn" style="padding: 16px;">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+            </form>
 
-            <div class="points-summary">
-                <i class="fas fa-medal" style="color: var(--warning);"></i>
-                <span>Total Points: <strong>1,250</strong></span>
+            <!-- Goals Checklist -->
+            <div class="goals-container">
+                <!-- Daily Goals Section -->
+                <div id="daily-goals-section" class="goal-section">
+                    <h3><i class="fas fa-sun"></i> Today's Goals</h3>
+                    <div id="daily-goals-list" class="goals-list">
+                        <!-- Filled by JavaScript -->
+                        <p class="empty-message">No daily goals yet. Add one above!</p>
+                    </div>
+                </div>
+
+                <!-- Weekly Goals Section -->
+                <div id="weekly-goals-section" class="goal-section" style="display: none;">
+                    <h3><i class="fas fa-calendar-week"></i> This Week's Goals</h3>
+                    <div id="weekly-goals-list" class="goals-list">
+                        <!-- Filled by JavaScript -->
+                        <p class="empty-message">No weekly goals yet. Add one above!</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -306,48 +302,6 @@
                     </div>
                     <div id="history-total" class="history-total"></div>
                 </div>
-            </div>
-        </section>
-
-        <!-- Recent Activity Logs -->
-        <section class="card recent-logs">
-            <div class="card-header">
-                <h2><i class="fas fa-history"></i> Recent Activities</h2>
-                <div class="date-filter">
-                    <select>
-                        <option>Last 7 days</option>
-                        <option>Last 30 days</option>
-                        <option>Custom range</option>
-                    </select>
-                </div>
-            </div>
-            <div class="table-container">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Activity</th>
-                        <th>Type</th>
-                        <th>Duration</th>
-                        <th>Calories</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody id="logs-table">
-                    <!-- Filled by JavaScript -->
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="table-footer">
-                <div class="summary">
-                    <i class="fas fa-chart-pie"></i>
-                    <span>Total this week: <strong>4 activities</strong> • <strong>165 min</strong> • <strong>1,250 cal</strong></span>
-                </div>
-                <button class="export-btn">
-                    <i class="fas fa-download"></i> Export Data
-                </button>
             </div>
         </section>
     </main>
@@ -574,6 +528,12 @@
     }
 
 </style>
-<!-- Calorie Tracker Script -->
-<script src="js/calorie_tracker.js"></script></body>
+<!-- JavaScript Files -->
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bmi.js"></script>
+<script src="js/calorie_tracker.js"></script>
+<script src="js/goals.js"></script>
+</body>
 </html>

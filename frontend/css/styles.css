@@ -1084,3 +1084,232 @@ td {
     font-weight: 600;
     color: var(--primary);
 }
+/* ===== GOALS & CHALLENGES STYLES ===== */
+.goals-card {
+    grid-column: span 4;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.goal-type-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    background: #f0f4f8;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.goal-type-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gray);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: auto;
+}
+
+.goal-type-btn.active {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.goal-type-btn:hover {
+    color: var(--dark);
+}
+
+.goal-form {
+    margin-bottom: 25px;
+    background: #f8f9ff;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.goals-container {
+    margin-bottom: 25px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.goal-section {
+    margin-bottom: 20px;
+}
+
+.goal-section h3 {
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.goals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.goal-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: var(--transition);
+    border-left: 4px solid var(--primary);
+}
+
+.goal-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(108, 99, 255, 0.1);
+}
+
+.goal-checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--primary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.goal-checkbox.checked {
+    background: var(--primary);
+    color: white;
+}
+
+.goal-checkbox i {
+    font-size: 0.9rem;
+}
+
+.goal-text {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--dark);
+}
+
+.goal-text.completed {
+    text-decoration: line-through;
+    color: var(--gray);
+}
+
+.goal-type-badge {
+    background: rgba(108, 99, 255, 0.1);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.delete-goal {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: var(--transition);
+    width: auto;
+}
+
+.delete-goal:hover {
+    background: rgba(255, 101, 132, 0.1);
+    color: var(--secondary);
+}
+
+.challenges-section {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.challenges-section h3 {
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.challenge-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: var(--transition);
+}
+
+.challenge-item:hover {
+    transform: translateX(3px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.challenge-item i:first-child {
+    color: var(--warning);
+    font-size: 1.1rem;
+}
+
+.challenge-item span {
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+.challenge-points {
+    background: rgba(255, 182, 72, 0.1);
+    color: var(--warning);
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.complete-challenge-btn {
+    background: none;
+    border: none;
+    color: var(--success);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 5px;
+    transition: var(--transition);
+    width: auto;
+}
+
+.complete-challenge-btn:hover {
+    background: rgba(54, 211, 153, 0.1);
+    transform: scale(1.1);
+}
+
+#refresh-challenges {
+    width: 100%;
+    margin-top: 10px;
+    background: linear-gradient(to right, var(--info), #6C8CE6);
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--gray);
+    padding: 20px;
+    font-size: 0.9rem;
+    background: #f8f9ff;
+    border-radius: 8px;
+}
