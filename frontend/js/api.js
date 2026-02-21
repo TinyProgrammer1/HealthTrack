@@ -7,7 +7,7 @@ function getCurrentUser() {
 }
 
 // Fetch activity summary from backend
-export async function fetchActivitySummary() {
+async function fetchActivitySummary() {  // REMOVED 'export'
     try {
         const user = getCurrentUser();
         if (!user) {
@@ -92,7 +92,7 @@ function getMockSummary() {
 }
 
 // Post new activity to backend
-export async function logActivity(activity) {
+async function logActivity(activity) {  // REMOVED 'export'
     try {
         const user = getCurrentUser();
         if (!user) {
@@ -127,7 +127,7 @@ export async function logActivity(activity) {
 }
 
 // Fetch recent logs from backend
-export async function getRecentLogs() {
+async function getRecentLogs() {  // REMOVED 'export'
     try {
         const response = await fetch(`${API_BASE}/activities`, {
             method: 'GET',
@@ -175,13 +175,13 @@ function getMockActivities() {
 }
 
 // Calculate BMI locally
-export function calculateBMI(height, weight) {
+function calculateBMI(height, weight) {  // REMOVED 'export'
     const heightM = height / 100;
     return (weight / (heightM * heightM)).toFixed(1);
 }
 
 // Save user measurements to backend
-export async function saveUserMeasurements(height, weight) {
+async function saveUserMeasurements(height, weight) {  // REMOVED 'export'
     try {
         const user = getCurrentUser();
         if (!user) {

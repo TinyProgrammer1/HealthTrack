@@ -1,5 +1,8 @@
-// Goals & Challenges - US07
-// Handles daily/weekly goals and challenges - NOW USER-SPECIFIC
+if (typeof window.goalsJsLoaded !== 'undefined') {
+    console.log('goals.js already loaded, skipping');
+    // Exit silently
+} else {
+    window.goalsJsLoaded = true;
 
 let goals = [];
 let totalPoints = 0;
@@ -461,7 +464,6 @@ function showNotification(message, type = 'info') {
         setTimeout(() => notification.remove(), 300);
     }, 3000);
 }
-
 // Make functions available globally for debugging
-window.showDailyGoals = showDailyGoals;
-window.showWeeklyGoals = showWeeklyGoals;
+    window.showDailyGoals = showDailyGoals;
+    window.showWeeklyGoals = showWeeklyGoals;}

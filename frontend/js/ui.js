@@ -1,6 +1,3 @@
-import { fetchActivitySummary, logActivity, getRecentLogs, calculateBMI, saveUserMeasurements } from './api.js';
-import { getCurrentUser } from './auth.js';
-
 // DOM Elements
 let stepsCount, activeMins, caloriesBurned, refreshBtn, activityForm, bmiForm, bmiResult, logsTable;
 

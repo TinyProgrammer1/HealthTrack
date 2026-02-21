@@ -137,3 +137,9 @@ document.addEventListener('DOMContentLoaded', function() {
         window.location.href = 'login.html';
     }
 });
+
+// Make getCurrentUser available globally
+window.getCurrentUser = function() {
+    const userData = localStorage.getItem('healthtrack_user') || sessionStorage.getItem('healthtrack_user');
+    return userData ? JSON.parse(userData) : null;
+};
