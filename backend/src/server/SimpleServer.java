@@ -1,6 +1,8 @@
 package src.server;
 
 import com.sun.net.httpserver.HttpServer;
+import src.controller.FoodController;
+import src.controller.FoodDatabase;
 import src.controller.UserController;
 
 import java.io.OutputStream;
@@ -11,6 +13,7 @@ import src.controller.UserDatabase;
 public class SimpleServer {
     public static void main(String[] args) throws Exception {
         UserDatabase.initialize(); // creates our table
+        FoodDatabase.initialize();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/activities", exchange -> {
@@ -62,6 +65,17 @@ public class SimpleServer {
                 exchange.sendResponseHeaders(405, -1);
             }
         });
+
+        server.createContext("/food", exchange -> { // created endpoints for food
+                    exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
+                    if ("POST".equals(exchange.getRequestMethod())) {
+                        FoodController.addFood(exchange);
+                    } else if ("GET".equals(exchange.getRequestMethod())) {
+                        FoodController.getFood(exchange);
+                    } else {
+                        exchange.sendResponseHeaders(405, -1);
+                    }
+                });
 
         server.start();
         System.out.println("Server running at http://localhost:8080");

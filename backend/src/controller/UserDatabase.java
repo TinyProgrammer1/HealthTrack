@@ -8,20 +8,20 @@ public class UserDatabase {
     public static final String url = "jdbc:sqlite:fitness.db";
 
     public static void initialize() {
-        try { Connection conn = DriverManager.getConnection(url);
-            Statement stmt = conn.createStatement();
+        String sql = """
+            CREATE TABLE IF NOT EXISTS Users (
+                username TEXT PRIMARY KEY,
+                password TEXT NOT NULL,
+                height REAL DEFAULT 0,
+                weight REAL DEFAULT 0
+            )
+        """;
 
-            String sql = """
-                CREATE TABLE IF NOT EXISTS Users (
-                    username TEXT PRIMARY KEY,
-                    password TEXT NOT NULL,
-                    height REAL DEFAULT 0,
-                    weight REAL DEFAULT 0
-                )
-            """;
-            stmt.executeUpdate(sql); // Talks to data base using SQL
+        try (Connection conn = DriverManager.getConnection(url);
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to initialize Users table", e);
         }
     }
 
@@ -30,21 +30,24 @@ public class UserDatabase {
     public static User getUser(String username) {
         String sql = "SELECT * FROM Users WHERE username = ?"; // ? is a placeholder
 
-        try {Connection conn = DriverManager.getConnection(url);
-            PreparedStatement stmt = conn.prepareStatement(sql); // we use our sql statement
-            stmt.setString(1, username); // set the username to what we select
-            ResultSet rs = stmt.executeQuery(); // allows us to access the row
+        try (Connection conn = DriverManager.getConnection(url);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            if (rs.next()) {
-                User user = new User(rs.getString("username"), rs.getString("password"));
-                user.setHeight(rs.getDouble("height"));
-                user.setWeight(rs.getDouble("weight"));
-                return user;
+            stmt.setString(1, username);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    User user = new User(rs.getString("username"), rs.getString("password"));
+                    user.setHeight(rs.getDouble("height"));
+                    user.setWeight(rs.getDouble("weight"));
+                    return user;
+                }
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to fetch user: " + username, e);
         }
+
         return null;
     }
     public static void addUser(User user) {
@@ -76,7 +79,7 @@ public class UserDatabase {
             ResultSet rs = statement.executeQuery(); // run the query -> look more into this
             return rs.next(); // returns true if row exists
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException();
         }
     }
     // public static void displayAllUsers() {} //shows our dataBase
