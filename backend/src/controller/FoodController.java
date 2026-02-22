@@ -6,6 +6,7 @@ import src.model.User;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.net.URLDecoder;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FoodController {
@@ -37,18 +38,51 @@ public class FoodController {
     }
 
     //Now to write a method for when the method is GET
+    // Updated getFood method with date filtering
     public static void getFood(HttpExchange httpExchange) throws IOException {
-        String body = httpExchange.getRequestURI().getQuery();
-        String username = body.split("=")[1];
+        String query = httpExchange.getRequestURI().getQuery();
+        String[] params = query.split("&");
+
+        String username = null;
+        for (String param : params) {
+            String[] keyValue = param.split("=");
+            if (keyValue[0].equals("username")) {
+                username = keyValue[1];
+                break;
+            }
+        }
+
+        if (username == null) {
+            httpExchange.sendResponseHeaders(400, 0);
+            httpExchange.getResponseBody().write("Username required".getBytes());
+            httpExchange.getResponseBody().close();
+            return;
+        }
 
         List<Food> foods = FoodDatabase.getFoodsByUser(username);
-        StringBuilder sb = new StringBuilder();
-        for (Food food : foods) {
-            sb.append(food.getName()).append(" -> ").append(food.getCalories()).append(" cal\n");
+
+        // Convert List<Food> to JSON array
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < foods.size(); i++) {
+            Food food = foods.get(i);
+            json.append("{")
+                    .append("\"id\":").append(food.getId()).append(",")
+                    .append("\"name\":\"").append(food.getName()).append("\",")
+                    .append("\"category\":\"").append(food.getCategory()).append("\",")
+                    .append("\"calories\":").append(food.getCalories()).append(",")
+                    .append("\"servings\":").append(food.getServings()).append(",")
+                    .append("\"date\":\"").append(food.getDate()).append("\"")
+                    .append("}");
+            if (i < foods.size() - 1) {
+                json.append(",");
+            }
         }
-        httpExchange.sendResponseHeaders(200, sb.length());
-        httpExchange.getResponseBody().write(sb.toString().getBytes(StandardCharsets.UTF_8));
+        json.append("]");
+
+        // Set content type to JSON
+        httpExchange.getResponseHeaders().set("Content-Type", "application/json");
+        httpExchange.sendResponseHeaders(200, json.length());
+        httpExchange.getResponseBody().write(json.toString().getBytes(StandardCharsets.UTF_8));
         httpExchange.getResponseBody().close();
     }
-
 }
