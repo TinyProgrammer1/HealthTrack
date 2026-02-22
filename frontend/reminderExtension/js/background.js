@@ -1,6 +1,18 @@
 // TEMP, this event fires when a new window is created
 chrome.windows.onCreated.addListener(() => {
-    showReminder();
+    chrome.storage.sync.get({
+        calorieReminders: true,
+        workoutReminders: true,
+        quietStart: "22:00",
+        quietEnd: "08:00"
+    }, (settings) => {
+        if (isQuietHour(settings.quietStart, settings.quietEnd)) {
+            console.log("Currently in quiet hours. Suppressing notifications.");
+            return;
+        }
+        else if (settings.calorieReminders) {showReminder();}
+        else if (settings.workoutReminders) {showChallenges("testing", 42);}
+    });
 });
 /* Actual implementation will make a request to User/UserManager and check to see if any activity has been logged yet for the day
 chrome.windows.onCreated.addListener(() => {
@@ -11,9 +23,9 @@ chrome.windows.onCreated.addListener(() => {
 */
 
 function showReminder() {
-    chrome.notifications.create('reminder-id', {
+    chrome.notifications.create('log-reminder-id', {
         type: 'basic',
-        iconUrl: 'icon.png',
+        iconUrl: '../assets/icon.png',
         title: 'HealthTrack Reminder',
         message: 'You haven\'t logged your activity yet!',
         buttons: [
@@ -21,6 +33,31 @@ function showReminder() {
         { title: 'Quick Log' }        // Button Index 1
         ]
     });
+}
+
+function showChallenges(msg, prog) {
+    chrome.notifications.create('challenge-reminder-id', {
+        type: 'progress',
+        iconUrl: '../assets/icon.png',
+        title: 'HealthTrack Challenges',
+        message: msg,
+        progress: prog,
+        buttons: [
+        { title: 'Open Dashboard' }
+        ]
+    });
+}
+
+function isQuietHour(startStr, endStr) {
+    const now = new Date();
+    const currentStr = now.getHours().toString().padStart(2, '0') + ":" + 
+                       now.getMinutes().toString().padStart(2, '0');
+
+    if (startStr > endStr) { //overnight
+        return currentStr >= startStr || currentStr <= endStr;
+    } else { //same day
+        return currentStr >= startStr && currentStr <= endStr;
+    }
 }
 
 chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) => {

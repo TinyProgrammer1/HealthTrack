@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack Extension Settings</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            width: 350px;
+            color: #333;
+        }
+        h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #00b894;
+            padding-bottom: 10px;
+        }
+        .setting-group {
+            margin-bottom: 20px;
+        }
+        .toggle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .time-container {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #00b894;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #009879;
+        }
+        #status {
+            color: #00b894;
+            font-size: 0.9em;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Notification Settings</h2>
+
+    <div class="setting-group">
+        <h3>Modules</h3>
+        <div class="toggle-container">
+            <label for="calorie-reminders">Calorie Logging Reminders</label>
+            <input type="checkbox" id="calorie-reminders">
+        </div>
+        <div class="toggle-container">
+            <label for="workout-reminders">Daily Workout Reminders</label>
+            <input type="checkbox" id="workout-reminders">
+        </div>
+    </div>
+
+    <div class="setting-group">
+        <h3>Quiet Hours (Do Not Disturb)</h3>
+        <p style="font-size: 0.85em; color: #666; margin-top: 0;">Mute notifications during these hours.</p>
+        <div class="time-container">
+            <label for="quiet-start">Start Time:</label>
+            <input type="time" id="quiet-start" value="22:00">
+            
+            <label for="quiet-end">End Time:</label>
+            <input type="time" id="quiet-end" value="08:00">
+        </div>
+    </div>
+
+    <button id="save-btn">Save Preferences</button>
+    <div id="status"></div>
+
+    <script src="../js/options.js"></script>
+</body>
+</html>

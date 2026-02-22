@@ -3,10 +3,13 @@
   "name": "[TEMP EXTENSION NAME]",
   "version": "1.0",
   "description": "Shows a reminder notification when the browser opens.",
-  "permissions": [
-    "notifications"
-  ],
+  "permissions": ["storage", "notifications", "alarms"],
+  "options_page": "html/options.html",
+  "action": {
+    "default_popup": "html/popup.html",
+    "default_title": "Open HealthTrack"
+  },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "js/background.js"
   }
 }
