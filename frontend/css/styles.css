@@ -1313,3 +1313,7 @@ td {
     background: #f8f9ff;
     border-radius: 8px;
 }
+
+.upcoming-activities {
+    grid-column: span 4;
+}
