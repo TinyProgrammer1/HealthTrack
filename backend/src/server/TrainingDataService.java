@@ -1,6 +1,6 @@
-package service;
+package src.server;
 
-import model.TrainingData;
+import src.model.TrainingData;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
