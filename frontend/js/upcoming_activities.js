@@ -1,4 +1,4 @@
-// upcoming_activities.js
+// upcoming_activities.js - Now using shared logic
 
 let currentUser = null;
 
@@ -36,10 +36,23 @@ function clearUpcomingList() {
 }
 
 // -----------------------------
-// Format activity for display
+// Add section header to DOM
 // -----------------------------
-function formatActivityDisplay(activity) {
-    return `${activity.name} — ${activity.date} • ${activity.time} • ${activity.duration} min`;
+function addSectionHeader(sectionTitle) {
+    const headerLi = document.createElement('li');
+    headerLi.className = 'section-header';
+    headerLi.setAttribute('data-section', sectionTitle);
+    headerLi.innerHTML = `<strong>${sectionTitle}</strong>`;
+    headerLi.style.cssText = `
+        background: rgba(108, 99, 255, 0.1);
+        margin: 10px 0 5px 0;
+        padding: 8px 15px;
+        border-radius: 20px;
+        color: var(--primary);
+        font-size: 0.9rem;
+        list-style: none;
+    `;
+    upcomingList.appendChild(headerLi);
 }
 
 // -----------------------------
@@ -48,12 +61,22 @@ function formatActivityDisplay(activity) {
 function addActivityToDOM(activity) {
     const li = document.createElement('li');
     li.classList.add('activity-item');
-    li.textContent = formatActivityDisplay(activity);
+    li.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas ${TimelineShared.getActivityIcon(activity.name)}" style="color: var(--primary); width: 20px;"></i>
+            <div style="flex: 1;">
+                <strong>${activity.name}</strong>
+                <div style="font-size: 0.85rem; color: var(--gray);">
+                    ${TimelineShared.formatActivityDisplay(activity)}
+                </div>
+            </div>
+        </div>
+    `;
     upcomingList.appendChild(li);
 }
 
 // -----------------------------
-// Load activities from storage
+// Load and organize activities from storage
 // -----------------------------
 function loadUpcomingActivities() {
     loadCurrentUser();
@@ -82,18 +105,40 @@ function loadUpcomingActivities() {
         return;
     }
 
-    // Sort all activities by date and time
-    activities.sort((a, b) => {
-        const dateA = new Date(`${a.date}T${a.time}`);
-        const dateB = new Date(`${b.date}T${b.time}`);
-        return dateA - dateB;
+    // Use shared grouping function
+    const grouped = TimelineShared.groupActivitiesByTimeline(activities);
+
+    let hasActivities = false;
+
+    // Display in order
+    TimelineShared.TIMELINE_ORDER.forEach(section => {
+        if (grouped[section] && grouped[section].length > 0) {
+            hasActivities = true;
+            addSectionHeader(section);
+            grouped[section].forEach(activity => {
+                addActivityToDOM(activity);
+            });
+        }
     });
 
-    // Add all activities to the DOM
-    activities.forEach(addActivityToDOM);
+    if (!hasActivities) {
+        const li = document.createElement('li');
+        li.classList.add('empty-message');
+        li.textContent = 'No upcoming activities. Plan one now!';
+        upcomingList.appendChild(li);
+    }
 }
 
 // -----------------------------
 // Initialize on page load
 // -----------------------------
 window.addEventListener('DOMContentLoaded', loadUpcomingActivities);
+
+// -----------------------------
+// Listen for storage changes
+// -----------------------------
+window.addEventListener('storage', (e) => {
+    if (e.key && e.key.includes('healthtrack_activities')) {
+        loadUpcomingActivities();
+    }
+});

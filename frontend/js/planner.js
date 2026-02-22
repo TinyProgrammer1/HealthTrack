@@ -1,9 +1,10 @@
 // planner.js
 
 let currentUser = null;
+let activities = [];
 
 // -----------------------------
-// Load current user from storage
+// Load current user
 // -----------------------------
 function loadCurrentUser() {
     const storedUser =
@@ -15,129 +16,100 @@ function loadCurrentUser() {
     }
 }
 
-// -----------------------------
-// Create user-specific storage key
-// -----------------------------
 function getUserStorageKey(baseKey) {
     if (!currentUser) return baseKey;
     return `${baseKey}_${currentUser.username}`;
 }
 
 // -----------------------------
-// Grab elements
+// Cleanup + auto-complete logic
 // -----------------------------
-const plannerForm = document.getElementById('planner-form');
-const plannerItems = document.getElementById('planner-items');
+function processActivities(storageKey) {
+    const now = new Date();
+    const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
 
-let activities = [];
+    activities.forEach(activity => {
+        const activityDate = new Date(`${activity.date}T${activity.time}`);
+
+        // Mark as completed if passed
+        if (activityDate < now && !activity.completedAt) {
+            activity.completedAt = now.toISOString();
+        }
+    });
+
+    // Remove completed older than 7 days
+    activities = activities.filter(activity => {
+        if (!activity.completedAt) return true;
+
+        const completedDate = new Date(activity.completedAt);
+        return (now - completedDate) < ONE_WEEK;
+    });
+
+    localStorage.setItem(storageKey, JSON.stringify(activities));
+}
 
 // -----------------------------
-// Load data when page loads
+// Page load
 // -----------------------------
 window.addEventListener('DOMContentLoaded', () => {
-    loadCurrentUser();
 
-    if (!currentUser) {
-        console.log("No logged-in user found.");
-        return;
-    }
+    loadCurrentUser();
+    if (!currentUser) return;
 
     const storageKey = getUserStorageKey('healthtrack_activities');
 
     const stored = localStorage.getItem(storageKey);
     if (stored) {
         activities = JSON.parse(stored);
-        activities.forEach(activity => addActivityToDOM(activity));
+    }
+
+    processActivities(storageKey);
+
+    // Tell UI file to render
+    if (window.renderPlannerUI) {
+        window.renderPlannerUI(activities);
     }
 });
 
 // -----------------------------
-// Handle form submit
+// Form handling
 // -----------------------------
-plannerForm.addEventListener('submit', (e) => {
-    e.preventDefault();
+const plannerForm = document.getElementById('planner-form');
 
-    if (!currentUser) return;
+if (plannerForm) {
+    plannerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
 
-    const name = document.getElementById('activity-name').value.trim();
-    const date = document.getElementById('activity-date').value;
-    const time = document.getElementById('activity-time').value;
-    const durationInput = document.getElementById('activity-duration');
-    const duration = parseInt(durationInput.value);
+        if (!currentUser) return;
 
-    // Validate duration
-    if (isNaN(duration) || duration <= 0) {
-        showInputError(durationInput, 'Please enter a positive number for duration.');
-        return;
-    } else {
-        clearInputError(durationInput);
-    }
+        const name = document.getElementById('activity-name').value.trim();
+        const date = document.getElementById('activity-date').value;
+        const time = document.getElementById('activity-time').value;
+        const duration = parseInt(
+            document.getElementById('activity-duration').value
+        );
 
-    const activity = {
-        id: Date.now(),
-        name,
-        date,
-        time,
-        duration
-    };
+        if (!name || !date || !time || isNaN(duration)) return;
 
-    activities.push(activity);
+        const activity = {
+            id: Date.now(),
+            name,
+            date,
+            time,
+            duration,
+            completedAt: null
+        };
 
-    const storageKey = getUserStorageKey('healthtrack_activities');
-    localStorage.setItem(storageKey, JSON.stringify(activities));
-
-    addActivityToDOM(activity);
-
-    plannerForm.reset();
-});
-
-// -----------------------------
-// Show input error
-// -----------------------------
-function showInputError(inputEl, message) {
-    let errorEl = inputEl.nextElementSibling;
-    if (!errorEl || !errorEl.classList.contains('error-message')) {
-        errorEl = document.createElement('span');
-        errorEl.classList.add('error-message');
-        inputEl.parentNode.appendChild(errorEl);
-    }
-    errorEl.textContent = message;
-    inputEl.classList.add('input-error');
-}
-
-// Clear input error
-function clearInputError(inputEl) {
-    let errorEl = inputEl.nextElementSibling;
-    if (errorEl && errorEl.classList.contains('error-message')) {
-        errorEl.remove();
-    }
-    inputEl.classList.remove('input-error');
-}
-
-// -----------------------------
-// Add activity to DOM
-// -----------------------------
-function addActivityToDOM(activity) {
-    const li = document.createElement('li');
-    li.classList.add('planner-item');
-
-    li.innerHTML = `
-        <div class="planner-item-info">
-            <span class="activity-name">${activity.name}</span>
-            <span>${activity.date} • ${activity.time} • ${activity.duration} min</span>
-        </div>
-        <button class="delete-btn">Delete</button>
-    `;
-
-    // Delete functionality
-    li.querySelector('.delete-btn').addEventListener('click', () => {
-        activities = activities.filter(a => a.id !== activity.id);
+        activities.push(activity);
 
         const storageKey = getUserStorageKey('healthtrack_activities');
         localStorage.setItem(storageKey, JSON.stringify(activities));
 
-        li.remove();
-    });
+        // Dispatch a custom event to notify other tabs/pages
+        window.dispatchEvent(new CustomEvent('activitiesUpdated', {
+            detail: { activities }
+        }));
 
-    plannerItems.appendChild(li);
+        location.reload(); // reload so UI re-groups properly
+    });
 }

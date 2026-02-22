@@ -309,15 +309,17 @@
             <h2><i class="fas fa-calendar-check"></i> Upcoming Activities</h2>
             <p class="card-subtitle">Your next scheduled workouts</p>
 
-            <!-- Activities List -->
-            <ul id="upcoming-activities-list" class="activities-list">
-                <!-- Populated dynamically by upcoming_activities.js -->
-            </ul>
+            <!-- Activities List (Filled by upcoming_activities.js) -->
+            <ul id="upcoming-activities-list" class="activities-list"></ul>
 
             <!-- Go to Planner Button -->
-            <button type="button" class="primary-btn planner-btn" onclick="window.location.href='planner.html'">
+            <button
+                    type="button"
+                    class="primary-btn planner-btn"
+                    onclick="window.location.href='planner.html'">
                 <i class="fas fa-calendar-alt"></i> Go to Planner
             </button>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -347,6 +349,7 @@
 <script src="js/bmi.js"></script>
 <script src="js/calorie_tracker.js"></script>
 <script src="js/goals.js"></script>
+<script src="js/timeline_shared.js"></script>
 <script src="js/upcoming_activities.js"></script>
 
 <!-- Add this to styles.css or as inline styles -->

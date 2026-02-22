@@ -1317,3 +1317,467 @@ td {
 .upcoming-activities {
     grid-column: span 4;
 }
+
+/* ===== PLANNER PAGE STYLES ===== */
+.planner-card {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+.planner-card h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.5rem;
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.planner-card h1 i {
+    font-size: 2.5rem;
+    color: var(--primary);
+}
+
+.planner-card > p {
+    color: var(--gray);
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+/* Planner Form */
+#planner-form {
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 40px;
+    border: 2px solid rgba(108, 99, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+#planner-form .input {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+#planner-form .input i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    font-size: 1.2rem;
+    z-index: 1;
+}
+
+#planner-form input {
+    width: 100%;
+    padding: 16px 16px 16px 45px;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: var(--transition);
+    background: white;
+}
+
+#planner-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+}
+
+#planner-form .primary-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    margin-top: 10px;
+    padding: 18px;
+    font-size: 1.1rem;
+    border-radius: 12px;
+}
+
+#planner-form .primary-btn i {
+    font-size: 1.2rem;
+}
+
+/* Planner List Container */
+.planner-list {
+    margin-top: 30px;
+}
+
+.planner-list h3 {
+    color: var(--dark);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.planner-list h3 i {
+    color: var(--primary);
+}
+
+/* Planner Sections */
+.planner-section {
+    margin-bottom: 30px;
+    animation: slideIn 0.5s ease-out;
+}
+
+.planner-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(108, 99, 255, 0.1);
+}
+
+.planner-section-header h3 {
+    font-size: 1.2rem;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.planner-section-header h3 i {
+    color: var(--primary);
+    font-size: 1.3rem;
+}
+
+.section-badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.section-note {
+    color: var(--gray);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Planner List Items */
+.planner-list {
+    list-style: none;
+    padding: 0;
+}
+
+.planner-item {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    padding: 16px 20px;
+    transition: var(--transition);
+    border: 1px solid rgba(108, 99, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.planner-item:hover {
+    transform: translateX(5px);
+    border-color: var(--primary);
+    box-shadow: 0 8px 20px rgba(108, 99, 255, 0.15);
+}
+
+.planner-item.urgent {
+    border-left: 4px solid var(--secondary);
+    background: linear-gradient(to right, rgba(255, 101, 132, 0.02), white);
+}
+
+.activity-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.activity-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+}
+
+.activity-details {
+    flex: 1;
+}
+
+.activity-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.activity-name strong {
+    font-size: 1.1rem;
+    color: var(--dark);
+}
+
+.urgent-badge {
+    background: var(--secondary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.activity-meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 0.85rem;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.meta-item i {
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+/* Empty State */
+.empty-planner-message {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    border-radius: 20px;
+    border: 2px dashed var(--gray);
+}
+
+.empty-planner-message i {
+    color: var(--gray);
+    margin-bottom: 15px;
+}
+
+.empty-planner-message p {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .planner-card {
+        padding: 20px;
+    }
+
+    .planner-card h1 {
+        font-size: 2rem;
+    }
+
+    .activity-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .activity-meta {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .planner-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* Back to Dashboard Link */
+.planner-card > p:last-child {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.planner-card > p:last-child a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    transition: var(--transition);
+}
+
+.planner-card > p:last-child a:hover {
+    background: rgba(108, 99, 255, 0.1);
+    transform: translateX(-5px);
+}
+
+.planner-card > p:last-child a i {
+    font-size: 1.2rem;
+}
+
+/* Delete Activity Button */
+.delete-activity-btn {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: var(--transition);
+    width: auto;
+    font-size: 1.2rem;
+    opacity: 0.6;
+    margin-left: 10px;
+}
+
+.delete-activity-btn:hover {
+    background: rgba(255, 101, 132, 0.1);
+    color: var(--secondary);
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.delete-activity-btn i {
+    pointer-events: none; /* Prevents icon from capturing click events */
+}
+
+/* Update activity-content to accommodate delete button */
+.activity-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+}
+
+/* Ensure the activity details take up available space */
+.activity-details {
+    flex: 1;
+}
+
+/* Confirmation Dialog Styling */
+.delete-confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.delete-confirm-dialog {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    animation: slideUp 0.3s ease-out;
+}
+
+.delete-confirm-dialog i {
+    font-size: 3rem;
+    color: var(--secondary);
+    margin-bottom: 15px;
+}
+
+.delete-confirm-dialog h3 {
+    color: var(--dark);
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+
+.delete-confirm-dialog p {
+    color: var(--gray);
+    margin-bottom: 25px;
+}
+
+.delete-confirm-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.delete-confirm-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.confirm-delete-btn {
+    background: linear-gradient(to right, var(--secondary), #FF4757);
+    color: white;
+}
+
+.confirm-delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(255, 101, 132, 0.3);
+}
+
+.cancel-delete-btn {
+    background: #f0f0f0;
+    color: var(--dark);
+}
+
+.cancel-delete-btn:hover {
+    background: #e0e0e0;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
