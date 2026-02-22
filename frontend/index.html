@@ -304,6 +304,20 @@
                 </div>
             </div>
         </section>
+        <!-- Upcoming Activities -->
+        <section class="card upcoming-activities">
+            <h2><i class="fas fa-calendar-check"></i> Upcoming Activities</h2>
+            <p class="card-subtitle">Your next scheduled workouts</p>
+
+            <!-- Activities List -->
+            <ul id="upcoming-activities-list" class="activities-list">
+                <!-- Populated dynamically by upcoming_activities.js -->
+            </ul>
+
+            <!-- Go to Planner Button -->
+            <button type="button" class="primary-btn planner-btn" onclick="window.location.href='planner.html'">
+                <i class="fas fa-calendar-alt"></i> Go to Planner
+            </button>
     </main>
 
     <!-- Footer -->
@@ -333,6 +347,7 @@
 <script src="js/bmi.js"></script>
 <script src="js/calorie_tracker.js"></script>
 <script src="js/goals.js"></script>
+<script src="js/upcoming_activities.js"></script>
 
 <!-- Add this to styles.css or as inline styles -->
 <style>
@@ -528,6 +543,42 @@
     .bg-circle:nth-child(3) {
         animation-delay: 4s;
     }
+
+
+    /* Upcoming Activities card */
+    .upcoming-activities {
+        min-height: 350px;   /* ensures it’s taller */
+        flex-grow: 1;        /* allow it to expand if space available */
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Activities list scroll if too many items */
+    .activities-list {
+        flex: 1;             /* take remaining vertical space */
+        overflow-y: auto;
+        margin-top: 10px;
+        padding-left: 0;
+        list-style: none;
+    }
+
+    /* List item style */
+    .activities-list li {
+        background: rgba(54, 211, 153, 0.1);
+        margin-bottom: 10px;
+        padding: 10px 15px;
+        border-radius: 10px;
+    }
+
+    /* Empty message */
+    .activities-list .empty-message {
+        margin: 0;
+        padding: 15px;
+        text-align: center;
+        color: var(--gray);
+    }
+
 
 </style>
 </body>
