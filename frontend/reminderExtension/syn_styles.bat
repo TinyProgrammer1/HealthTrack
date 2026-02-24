@@ -9,4 +9,4 @@ if not exist "css" mkdir "css"
 copy "..\css\styles.css" "css\shared.css" /Y
 
 echo CSS Sync Complete!
-pause
+exit

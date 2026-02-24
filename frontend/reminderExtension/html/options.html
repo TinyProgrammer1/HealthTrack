@@ -2,87 +2,106 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HealthTrack Extension Settings</title>
+    <title>HealthTrack Settings</title>
+    <link rel="stylesheet" href="../css/shared.css">
     <style>
+        /* Options-page specific layout adjustments */
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            padding: 20px;
-            width: 350px;
-            color: #333;
+            /* Uses the background gradient from your shared.css */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 80px; 
+            min-height: 100vh;
         }
-        h2 {
-            margin-top: 0;
-            border-bottom: 2px solid #00b894;
-            padding-bottom: 10px;
+        .card {
+            width: 450px; /* Wider than the popup for the full page */
+            padding: 40px;
+            border-radius: var(--radius);
         }
-        .setting-group {
-            margin-bottom: 20px;
+        .header {
+            background: transparent;
+            box-shadow: none;
+            padding: 0 0 15px 0;
+            margin-bottom: 25px;
+            border-bottom: 2px solid rgba(108, 99, 255, 0.1);
+            text-align: center;
         }
-        .toggle-container {
+        .header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            justify-content: center;
+        }
+        .toggle-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            font-weight: 500;
         }
-        .time-container {
+        .time-picker-group {
             display: flex;
-            flex-direction: column;
-            gap: 5px;
-            margin-top: 10px;
+            gap: 15px;
+            margin-top: 8px;
         }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #00b894;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 15px;
+        input[type="time"], select {
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #E2E8F0;
         }
-        button:hover {
-            background-color: #009879;
-        }
-        #status {
-            color: #00b894;
-            font-size: 0.9em;
-            text-align: center;
-            margin-top: 10px;
-            min-height: 20px;
+        label i {
+            color: var(--primary);
+            margin-right: 8px;
         }
     </style>
 </head>
 <body>
-    <h2>Notification Settings</h2>
+    <div class="card">
+        <div class="header">
+            <h2><i class="fas fa-cog"></i> Settings</h2>
+        </div>
 
-    <div class="setting-group">
-        <h3>Modules</h3>
-        <div class="toggle-container">
-            <label for="calorie-reminders">Calorie Logging Reminders</label>
-            <input type="checkbox" id="calorie-reminders">
+        <div class="form-group">
+            <div class="toggle-row">
+                <label>Calorie Reminders</label>
+                <input type="checkbox" id="calorie-reminders" style="width: 22px; height: 22px;">
+            </div>
+            <div class="toggle-row">
+                <label>Workout Reminders</label>
+                <input type="checkbox" id="workout-reminders" style="width: 22px; height: 22px;">
+            </div>
         </div>
-        <div class="toggle-container">
-            <label for="workout-reminders">Daily Workout Reminders</label>
-            <input type="checkbox" id="workout-reminders">
+
+        <div class="form-group" style="margin-top: 25px;">
+            <label><i class="fas fa-moon"></i> Quiet Hours</label>
+            <div class="time-picker-group">
+                <div style="flex: 1;">
+                    <span style="font-size: 0.85rem; color: var(--gray);">Start Time</span>
+                    <input type="time" id="quiet-start" style="width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <span style="font-size: 0.85rem; color: var(--gray);">End Time</span>
+                    <input type="time" id="quiet-end" style="width: 100%;">
+                </div>
+            </div>
         </div>
+
+        <div class="form-group" style="margin-top: 25px;">
+            <label><i class="fas fa-bed"></i> Snooze Duration</label>
+            <select id="snooze-duration" style="width: 100%; border-radius: 12px; margin-top: 8px; font-family: 'Poppins', sans-serif;">
+                <option value="5">5 Minutes</option>
+                <option value="10">10 Minutes</option>
+                <option value="15" selected>15 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="60">1 Hour</option>
+            </select>
+        </div>
+
+        <button id="save-btn" style="margin-top: 30px; width: 100%;">
+            <i class="fas fa-save"></i> Save Preferences
+        </button>
+        <div id="status" style="text-align: center; margin-top: 15px; font-weight: 600; color: var(--success); height: 20px;"></div>
     </div>
-
-    <div class="setting-group">
-        <h3>Quiet Hours (Do Not Disturb)</h3>
-        <p style="font-size: 0.85em; color: #666; margin-top: 0;">Mute notifications during these hours.</p>
-        <div class="time-container">
-            <label for="quiet-start">Start Time:</label>
-            <input type="time" id="quiet-start" value="22:00">
-            
-            <label for="quiet-end">End Time:</label>
-            <input type="time" id="quiet-end" value="08:00">
-        </div>
-    </div>
-
-    <button id="save-btn">Save Preferences</button>
-    <div id="status"></div>
 
     <script src="../js/options.js"></script>
 </body>

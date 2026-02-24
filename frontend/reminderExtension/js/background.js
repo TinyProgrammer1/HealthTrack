@@ -4,7 +4,8 @@ chrome.windows.onCreated.addListener(() => {
         calorieReminders: true,
         workoutReminders: true,
         quietStart: "22:00",
-        quietEnd: "08:00"
+        quietEnd: "08:00",
+        snooze: 15
     }, (settings) => {
         if (isQuietHour(settings.quietStart, settings.quietEnd)) {
             console.log("Currently in quiet hours. Suppressing notifications.");
@@ -22,15 +23,24 @@ chrome.windows.onCreated.addListener(() => {
 });
 */
 
+chrome.notifications.onClicked.addListener((notificationId) => {
+    console.log(`User clicked on notification: ${notificationId}`);
+    chrome.tabs.create({ 
+        url: 'http://localhost:8080/index.html' 
+    });
+    chrome.notifications.clear(notificationId);
+});
+
 function showReminder() {
     chrome.notifications.create('log-reminder-id', {
         type: 'basic',
         iconUrl: '../assets/icon.png',
         title: 'HealthTrack Reminder',
+        priority: 2,
         message: 'You haven\'t logged your activity yet!',
         buttons: [
-        { title: 'Open Dashboard' },  // Button Index 0
-        { title: 'Quick Log' }        // Button Index 1
+        { title: 'Quick Log' },  // Button Index 0
+        { title: 'Snooze' }        // Button Index 1
         ]
     });
 }
@@ -40,10 +50,11 @@ function showChallenges(msg, prog) {
         type: 'progress',
         iconUrl: '../assets/icon.png',
         title: 'HealthTrack Challenges',
+        priority: 2,
         message: msg,
         progress: prog,
         buttons: [
-        { title: 'Open Dashboard' }
+        { title: 'Open Challenges' }
         ]
     });
 }
@@ -60,18 +71,13 @@ function isQuietHour(startStr, endStr) {
     }
 }
 
+function _startWorkTimer(minutes, task) {
+    chrome.alarms.create(task, { delayInMinutes: minutes });
+}
+
 chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) => {
-  if (notificationId === 'reminder-id') {
-    
-    if (buttonIndex === 0) {
-        // Button 0: Open Main Website in a Tab
-        chrome.tabs.create({ 
-            url: 'http://localhost:8080/index.html' // TEMP, currently redirects to local index.html
-        });
-        // chrome.tabs.create({ url: 'https://www.your-website.com' });
-    } 
-    else if (buttonIndex === 1) {
-        // Button 1: Open "Mini-View" in a specific small window
+  if (notificationId === 'log-reminder-id') {
+    if (buttonIndex === 0) { // Button 0: Open "Mini-View" in a specific small window
         chrome.windows.create({
             url: 'http://localhost:8080/pages/planner.html', // TEMP, currently opens a smaller window to planner.html
             type: 'popup',
@@ -79,6 +85,25 @@ chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) =
             height: 600,
             focused: true
         });
+    } 
+    else if (buttonIndex === 1) { // Button 1: Snooze notification to reappear after "minutes" min
+        chrome.storage.sync.get({ snoozeDuration: 15 }, (settings) => {
+            _startWorkTimer(settings.snoozeDuration); 
+        });
+        chrome.notifications.clear(notificationId);
     }
   }
+  else if (notificationId == 'challenge-reminder-id') {
+    if (buttonIndex === 0) { // Button 0: Open new tab to challenges page
+        chrome.tabs.create({ 
+        url: 'http://localhost:8080/index.html' // TEMP, intended to direct to challenges page
+    });
+    } 
+  }
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === "log-timer") {
+        showReminder()
+    }
 });
