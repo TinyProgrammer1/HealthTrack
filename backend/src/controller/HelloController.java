@@ -1,7 +1,7 @@
 package src.controller;
 
-import model.TrainingData;
-import service.TrainingDataService;
+import src.model.TrainingData;
+import src.server.TrainingDataService;
 
 import java.io.IOException;
 import java.time.LocalDate;
