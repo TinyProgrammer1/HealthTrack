@@ -1,56 +1,115 @@
-// Grab elements
-const plannerForm = document.getElementById('planner-form');
-const plannerItems = document.getElementById('planner-items');
+// planner.js
 
+let currentUser = null;
 let activities = [];
 
-// Load from localStorage
+// -----------------------------
+// Load current user
+// -----------------------------
+function loadCurrentUser() {
+    const storedUser =
+        localStorage.getItem('healthtrack_user') ||
+        sessionStorage.getItem('healthtrack_user');
+
+    if (storedUser) {
+        currentUser = JSON.parse(storedUser);
+    }
+}
+
+function getUserStorageKey(baseKey) {
+    if (!currentUser) return baseKey;
+    return `${baseKey}_${currentUser.username}`;
+}
+
+// -----------------------------
+// Cleanup + auto-complete logic
+// -----------------------------
+function processActivities(storageKey) {
+    const now = new Date();
+    const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
+
+    activities.forEach(activity => {
+        const activityDate = new Date(`${activity.date}T${activity.time}`);
+
+        // Mark as completed if passed
+        if (activityDate < now && !activity.completedAt) {
+            activity.completedAt = now.toISOString();
+        }
+    });
+
+    // Remove completed older than 7 days
+    activities = activities.filter(activity => {
+        if (!activity.completedAt) return true;
+
+        const completedDate = new Date(activity.completedAt);
+        return (now - completedDate) < ONE_WEEK;
+    });
+
+    localStorage.setItem(storageKey, JSON.stringify(activities));
+}
+
+// -----------------------------
+// Page load
+// -----------------------------
 window.addEventListener('DOMContentLoaded', () => {
-    const stored = localStorage.getItem('activities');
+
+    loadCurrentUser();
+    if (!currentUser) return;
+
+    const storageKey = getUserStorageKey('healthtrack_activities');
+
+    const stored = localStorage.getItem(storageKey);
     if (stored) {
         activities = JSON.parse(stored);
-        activities.forEach(activity => addActivityToDOM(activity));
+    }
+
+    processActivities(storageKey);
+
+    // Tell UI file to render
+    if (window.renderPlannerUI) {
+        window.renderPlannerUI(activities);
     }
 });
 
-// Handle form submit
-plannerForm.addEventListener('submit', (e) => {
-    e.preventDefault();
+// -----------------------------
+// Form handling
+// -----------------------------
+const plannerForm = document.getElementById('planner-form');
 
-    const name = document.getElementById('activity-name').value;
-    const date = document.getElementById('activity-date').value;
-    const time = document.getElementById('activity-time').value;
-    const duration = document.getElementById('activity-duration').value;
+if (plannerForm) {
+    plannerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
 
-    const activity = { id: Date.now(), name, date, time, duration };
+        if (!currentUser) return;
 
-    activities.push(activity);
-    localStorage.setItem('activities', JSON.stringify(activities));
+        const name = document.getElementById('activity-name').value.trim();
+        const date = document.getElementById('activity-date').value;
+        const time = document.getElementById('activity-time').value;
+        const duration = parseInt(
+            document.getElementById('activity-duration').value
+        );
 
-    addActivityToDOM(activity);
+        if (!name || !date || !time || isNaN(duration)) return;
 
-    // Reset form
-    plannerForm.reset();
-});
+        const activity = {
+            id: Date.now(),
+            name,
+            date,
+            time,
+            duration,
+            completedAt: null
+        };
 
-// Function to add activity to DOM
-function addActivityToDOM(activity) {
-    const li = document.createElement('li');
+        activities.push(activity);
 
-    li.innerHTML = `
-        <div class="planner-item-info">
-            <span class="activity-name">${activity.name}</span>
-            <span>${activity.date} • ${activity.time} • ${activity.duration} min</span>
-        </div>
-        <button class="delete-btn">Delete</button>
-    `;
+        const storageKey = getUserStorageKey('healthtrack_activities');
+        localStorage.setItem(storageKey, JSON.stringify(activities));
 
-    // Delete button functionality
-    li.querySelector('.delete-btn').addEventListener('click', () => {
-        activities = activities.filter(a => a.id !== activity.id);
-        localStorage.setItem('activities', JSON.stringify(activities));
-        li.remove();
+        // Dispatch a custom event to notify other tabs/pages
+        window.dispatchEvent(new CustomEvent('activitiesUpdated', {
+            detail: { activities }
+        }));
+
+        location.reload(); // reload so UI re-groups properly
     });
-
-    plannerItems.appendChild(li);
 }

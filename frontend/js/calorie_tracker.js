@@ -8,57 +8,83 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     let meals = [];
     let calorieGoal = 2000; // Default daily goal
     let currentUser = null;
+    const API_BASE = 'http://localhost:8080';
 
-    // Load meals from localStorage on page load
     document.addEventListener('DOMContentLoaded', function() {
         console.log('Calorie Tracker Initialized');
 
-        // Get current user
         const userData = localStorage.getItem('healthtrack_user') || sessionStorage.getItem('healthtrack_user');
         if (userData) {
             currentUser = JSON.parse(userData);
             console.log('Current user:', currentUser.username);
+
+            // Load meals from database FIRST
+            loadMealsFromDatabase().then(() => {
+                // Then load calorie goal and update display
+                loadCalorieGoal();
+                updateCalorieDisplay();
+                renderTodayMeals();
+            });
         } else {
             console.log('No user logged in');
-            // Redirect to login if on dashboard
             if (window.location.pathname.includes('index.html')) {
                 window.location.href = 'login.html';
             }
             return;
         }
 
-        loadMeals();
-        loadCalorieGoal();
-        updateCalorieDisplay();
-        renderTodayMeals();
-
-        // Set up all event listeners
         setupCalorieEventListeners();
         setMaxDateForHistory();
     });
 
-    // Get user-specific storage key
+    // Get user-specific storage key (still used for calorie goal)
     function getUserStorageKey(baseKey) {
-        if (!currentUser) return baseKey; // fallback
+        if (!currentUser) return baseKey;
         return `${baseKey}_${currentUser.username}`;
     }
 
-    // Load meals from localStorage (user-specific)
-    function loadMeals() {
+    // Load meals from database
+    async function loadMealsFromDatabase() {
         if (!currentUser) {
             meals = [];
             return;
         }
 
-        const storageKey = getUserStorageKey('healthtrack_meals');
-        const savedMeals = localStorage.getItem(storageKey);
+        try {
+            console.log('Fetching meals from database for user:', currentUser.username);
 
-        if (savedMeals) {
-            meals = JSON.parse(savedMeals);
+            const response = await fetch(`${API_BASE}/foods?username=${currentUser.username}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch meals');
+            }
+
+            const foods = await response.json(); // Parse JSON automatically!
+            console.log('Foods from database:', foods);
+
+            meals = foods.map(food => ({
+                id: food.id,
+                name: food.name,
+                type: food.category || 'meal',
+                calories: food.calories,
+                date: food.date,
+                time: food.time || '12:00' // Default time if not stored
+            }));
+
             console.log(`Loaded ${meals.length} meals for user ${currentUser.username}`);
-        } else {
-            meals = []; // Empty for new users - NO SAMPLE DATA
-            console.log(`No meals found for user ${currentUser.username}, starting fresh`);
+
+            updateCalorieDisplay();
+            renderTodayMeals();
+
+        } catch (error) {
+            console.error('Error loading meals from database:', error);
+            showNotification('Failed to load meals from database', 'error');
+            meals = [];
         }
     }
 
@@ -114,6 +140,48 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         });
 
         showNotification(`Daily goal updated to ${goal} kcal`, 'success');
+    }
+
+    // Save meal to database
+    async function saveMealToDatabase(meal) {
+        if (!currentUser) return false;
+
+        try {
+            console.log('Saving meal to database:', meal);
+
+            // Format data as x-www-form-urlencoded
+            const formData = new URLSearchParams();
+            formData.append('username', currentUser.username);
+            formData.append('name', meal.name);
+            formData.append('category', meal.type || 'general');
+            formData.append('calories', meal.calories);
+            formData.append('servings', 1); // Default to 1 serving
+            formData.append('servingSize', 100); // Default serving size
+            formData.append('servingUnit', 'g'); // Default unit
+            formData.append('date', meal.date);
+
+            const response = await fetch(`${API_BASE}/foods`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData.toString()
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to save meal to database');
+            }
+
+            const responseText = await response.text();
+            console.log('Save response:', responseText);
+
+            return true;
+
+        } catch (error) {
+            console.error('Error saving meal to database:', error);
+            showNotification('Failed to save meal to database', 'error');
+            return false;
+        }
     }
 
     // Setup ALL event listeners
@@ -270,7 +338,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Handle meal form submission
-    function handleMealSubmit(e) {
+    async function handleMealSubmit(e) {
         e.preventDefault();
         console.log('Meal form submitted');
 
@@ -301,37 +369,29 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
 
         console.log('New meal created:', newMeal);
 
-        // Add to meals array
-        meals.push(newMeal);
+        // Save to database
+        const saved = await saveMealToDatabase(newMeal);
 
-        // Save to localStorage (user-specific)
-        saveMeals();
+        if (saved) {
+            // Add to meals array
+            meals.push(newMeal);
 
-        // Update UI
-        updateCalorieDisplay();
-        renderTodayMeals();
+            // Update UI
+            updateCalorieDisplay();
+            renderTodayMeals();
 
-        // Reset form
-        e.target.reset();
+            // Reset form
+            e.target.reset();
 
-        // Show success notification
-        showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
+            // Show success notification
+            showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
+        }
     }
 
-    // Save meals to localStorage (user-specific)
-    function saveMeals() {
-        if (!currentUser) return;
-
-        const storageKey = getUserStorageKey('healthtrack_meals');
-        localStorage.setItem(storageKey, JSON.stringify(meals));
-        console.log(`Meals saved for user ${currentUser.username}`);
-    }
-
-    // Update calorie display for today
+    // Update calorie display - NOW SHOWS ALL MEALS TOTAL
     function updateCalorieDisplay() {
-        const today = new Date().toISOString().split('T')[0];
-        const todayMeals = meals.filter(meal => meal.date === today);
-        const totalCalories = todayMeals.reduce((sum, meal) => sum + meal.calories, 0);
+        // Calculate total from ALL meals
+        const totalCalories = meals.reduce((sum, meal) => sum + meal.calories, 0);
         const remainingCalories = calorieGoal - totalCalories;
         const percentage = Math.min((totalCalories / calorieGoal) * 100, 100);
 
@@ -378,24 +438,28 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         }
     }
 
-    // Render today's meals
+    // Render meals - NOW SHOWS ALL MEALS, NOT JUST TODAY'S
     function renderTodayMeals() {
-        const today = new Date().toISOString().split('T')[0];
-        const todayMeals = meals.filter(meal => meal.date === today);
+        // Show all meals, not just today's
+        const mealsToShow = [...meals]; // Create a copy
 
-        // Sort by time (newest first)
-        todayMeals.sort((a, b) => (a.time > b.time ? -1 : 1));
+        // Sort by date (newest first) and then by time
+        mealsToShow.sort((a, b) => {
+            if (a.date > b.date) return -1;
+            if (a.date < b.date) return 1;
+            return (a.time > b.time ? -1 : 1);
+        });
 
         const container = document.getElementById('today-meals-list');
         if (!container) return;
 
-        if (todayMeals.length === 0) {
-            container.innerHTML = '<p class="empty-message">No meals logged today. Add your first meal above!</p>';
+        if (mealsToShow.length === 0) {
+            container.innerHTML = '<p class="empty-message">No meals logged. Add your first meal above!</p>';
             return;
         }
 
         let html = '';
-        todayMeals.forEach(meal => {
+        mealsToShow.forEach(meal => {
             html += createMealItemHTML(meal);
         });
 
@@ -419,13 +483,16 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             snack: '🍎'
         };
 
+        // Format date nicely
+        const displayDate = meal.date ? new Date(meal.date).toLocaleDateString() : '';
+
         return `
             <div class="meal-item" data-id="${meal.id}">
                 <div class="meal-info">
                     <div class="meal-type-icon ${meal.type}">${typeIcons[meal.type] || '🍽️'}</div>
                     <div class="meal-details">
                         <h4>${meal.name}</h4>
-                        <p>${meal.time} • ${meal.type.charAt(0).toUpperCase() + meal.type.slice(1)}</p>
+                        <p>${displayDate} • ${meal.time} • ${meal.type.charAt(0).toUpperCase() + meal.type.slice(1)}</p>
                     </div>
                 </div>
                 <div class="meal-calories">${meal.calories} kcal</div>
@@ -436,13 +503,14 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         `;
     }
 
-    // Delete a meal
+    // Delete a meal (you'll need to implement backend delete)
     function deleteMeal(mealId) {
         if (!currentUser) return;
 
         if (confirm('Delete this meal?')) {
             meals = meals.filter(meal => meal.id !== mealId);
-            saveMeals();
+            // TODO: Add backend delete functionality when available
+            // For now, just update UI
             updateCalorieDisplay();
             renderTodayMeals();
 
@@ -452,7 +520,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
                 loadHistoryForDate();
             }
 
-            showNotification('Meal deleted', 'info');
+            showNotification('Meal deleted (local only - database delete coming soon)', 'info');
         }
     }
 

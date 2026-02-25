@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthTrack Settings</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <style>
+        /* Options-page specific layout adjustments */
+        body {
+            /* Uses the background gradient from your shared.css */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 80px; 
+            min-height: 100vh;
+        }
+        .card {
+            width: 450px; /* Wider than the popup for the full page */
+            padding: 40px;
+            border-radius: var(--radius);
+        }
+        .header {
+            background: transparent;
+            box-shadow: none;
+            padding: 0 0 15px 0;
+            margin-bottom: 25px;
+            border-bottom: 2px solid rgba(108, 99, 255, 0.1);
+            text-align: center;
+        }
+        .header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            justify-content: center;
+        }
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .time-picker-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        input[type="time"], select {
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #E2E8F0;
+        }
+        label i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h2><i class="fas fa-cog"></i> Settings</h2>
+        </div>
+
+        <div class="form-group">
+            <div class="toggle-row">
+                <label>Calorie Reminders</label>
+                <input type="checkbox" id="calorie-reminders" style="width: 22px; height: 22px;">
+            </div>
+            <div class="toggle-row">
+                <label>Workout Reminders</label>
+                <input type="checkbox" id="workout-reminders" style="width: 22px; height: 22px;">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 25px;">
+            <label><i class="fas fa-moon"></i> Quiet Hours</label>
+            <div class="time-picker-group">
+                <div style="flex: 1;">
+                    <span style="font-size: 0.85rem; color: var(--gray);">Start Time</span>
+                    <input type="time" id="quiet-start" style="width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <span style="font-size: 0.85rem; color: var(--gray);">End Time</span>
+                    <input type="time" id="quiet-end" style="width: 100%;">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 25px;">
+            <label><i class="fas fa-bed"></i> Snooze Duration</label>
+            <select id="snooze-duration" style="width: 100%; border-radius: 12px; margin-top: 8px; font-family: 'Poppins', sans-serif;">
+                <option value="5">5 Minutes</option>
+                <option value="10">10 Minutes</option>
+                <option value="15" selected>15 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="60">1 Hour</option>
+            </select>
+        </div>
+
+        <button id="save-btn" style="margin-top: 30px; width: 100%;">
+            <i class="fas fa-save"></i> Save Preferences
+        </button>
+        <div id="status" style="text-align: center; margin-top: 15px; font-weight: 600; color: var(--success); height: 20px;"></div>
+    </div>
+
+    <script src="../js/options.js"></script>
+</body>
+</html>
