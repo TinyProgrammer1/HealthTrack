@@ -3,13 +3,13 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.storage.sync.get({
         // These are the default values if the user hasn't saved anything yet
         calorieReminders: true,
-        workoutReminders: true,
+        challengeReminders: true,
         quietStart: "22:00",
         quietEnd: "08:00",
         snooze: 15
     }, (items) => {
         document.getElementById('calorie-reminders').checked = items.calorieReminders;
-        document.getElementById('workout-reminders').checked = items.workoutReminders;
+        document.getElementById('challenge-reminders').checked = items.challengeReminders;
         document.getElementById('quiet-start').value = items.quietStart;
         document.getElementById('quiet-end').value = items.quietEnd;
         document.getElementById('snooze').value = items.snooze;
@@ -18,14 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Save settings when the button is clicked
     document.getElementById('save-btn').addEventListener('click', () => {
         const calorieReminders = document.getElementById('calorie-reminders').checked;
-        const workoutReminders = document.getElementById('workout-reminders').checked;
+        const challengeReminders = document.getElementById('challenge-reminders').checked;
         const quietStart = document.getElementById('quiet-start').value;
         const quietEnd = document.getElementById('quiet-end').value;
         const snooze = document.getElementById('snooze').value;
 
         chrome.storage.sync.set({
             calorieReminders: calorieReminders,
-            workoutReminders: workoutReminders,
+            challengeReminders: challengeReminders,
             quietStart: quietStart,
             quietEnd: quietEnd,
             snooze: snooze
