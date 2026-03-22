@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack – Fitness Dashboard</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-heartbeat floating"></i> HealthTrack</h1>
+            <p>Your intelligent fitness companion • Track • Analyze • Transform</p>
+        </div>
+        <div class="user-info">
+            <div id="username">Alex Johnson</div>
+            <button id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+            <a href="planner.html" class="header-btn">
+                <i class="fas fa-calendar-alt"></i> Planner
+            </a>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <section class="card summary">
+            <h2><i class="fas fa-chart-line"></i> Weekly Performance</h2>
+            <div class="summary-stats">
+                <div class="stat">
+                    <h3>Steps</h3>
+                    <p id="steps-count">8,450</p>
+                </div>
+                <div class="stat">
+                    <h3>Active Mins</h3>
+                    <p id="active-mins">45</p>
+                </div>
+                <div class="stat">
+                    <h3>Calories</h3>
+                    <p id="calories-burned">420</p>
+                </div>
+            </div>
+            <button id="refresh-summary" class="secondary">
+                <i class="fas fa-sync-alt"></i> Refresh Dashboard
+            </button>
+        </section>
+
+        <section class="card log-activity">
+            <h2><i class="fas fa-running"></i> Log Activity</h2>
+            <form id="activity-form">
+                <div class="form-group">
+                    <input type="text" id="activity-name" placeholder="What did you do?" required>
+                </div>
+                <div class="form-row">
+                    <input type="number" id="activity-duration" placeholder="Duration (min)" required>
+                    <input type="number" id="activity-calories" placeholder="Calories" required>
+                </div>
+                <button type="submit"><i class="fas fa-plus-circle"></i> Add Activity</button>
+            </form>
+        </section>
+
+        <section class="card bmi-calculator">
+            <h2><i class="fas fa-weight-scale"></i> Health Metrics</h2>
+            <form id="bmi-form">
+                <div class="form-row">
+                    <input type="number" id="height" placeholder="Height (cm)" required>
+                    <input type="number" id="weight" placeholder="Weight (kg)" required>
+                </div>
+                <button type="submit" class="secondary"><i class="fas fa-calculator"></i> Calculate BMI</button>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/ui.js"></script>
+</body>
+</html>

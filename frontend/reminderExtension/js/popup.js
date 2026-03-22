@@ -110,6 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// --- NAVIGATION ---
 	dashboardBtn.addEventListener('click', () => {
-		chrome.tabs.create({ url: 'http://localhost:8080/index.html' });
+		chrome.tabs.create({ url: ENV.DASHBOARD_URL });
 	});
 });
