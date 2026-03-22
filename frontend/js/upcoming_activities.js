@@ -61,6 +61,14 @@ function addSectionHeader(sectionTitle) {
 function addActivityToDOM(activity) {
     const li = document.createElement('li');
     li.classList.add('activity-item');
+
+    // Generate the notes HTML block if a note exists
+    const notesHTML = activity.notes 
+        ? `<div style="font-size: 0.85em; color: gray; margin-top: 5px; font-style: italic;">
+             <i class='bx bx-note'></i> "${activity.notes}"
+           </div>` 
+        : '';
+
     li.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fas ${TimelineShared.getActivityIcon(activity.name)}" style="color: var(--primary); width: 20px;"></i>
@@ -69,6 +77,9 @@ function addActivityToDOM(activity) {
                 <div style="font-size: 0.85rem; color: var(--gray);">
                     ${TimelineShared.formatActivityDisplay(activity)}
                 </div>
+
+                ${notesHTML}
+
             </div>
         </div>
     `;
