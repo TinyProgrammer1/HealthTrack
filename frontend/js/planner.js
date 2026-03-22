@@ -77,7 +77,7 @@ window.addEventListener('DOMContentLoaded', () => {
 const plannerForm = document.getElementById('planner-form');
 
 if (plannerForm) {
-    plannerForm.addEventListener('submit', (e) => {
+    plannerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         if (!currentUser) return;
@@ -88,6 +88,7 @@ if (plannerForm) {
         const duration = parseInt(
             document.getElementById('activity-duration').value
         );
+        const notes = document.getElementById('activity-notes') ? document.getElementById('activity-notes').value.trim() : "";
 
         if (!name || !date || !time || isNaN(duration)) return;
 
@@ -97,6 +98,7 @@ if (plannerForm) {
             date,
             time,
             duration,
+            notes,
             completedAt: null
         };
 

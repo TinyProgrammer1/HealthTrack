@@ -152,6 +152,13 @@ function addActivityToPlannerList(list, activity) {
         li.classList.add("urgent");
     }
 
+    // If a note exists, build a new line for it. Otherwise, leave it blank.
+    const notesHTML = activity.notes 
+        ? `<div class="activity-notes-display" style="font-size: 0.9em; color: gray; margin-top: 8px; font-style: italic;">
+             <i class='bx bx-note'></i> "${activity.notes}"
+           </div>` 
+        : '';
+
     li.innerHTML = `
         <div class="activity-content">
             <div class="activity-icon">
@@ -173,6 +180,9 @@ function addActivityToPlannerList(list, activity) {
                         <i class='bx bx-stopwatch'></i> ${activity.duration} min
                     </span>
                 </div>
+
+                ${notesHTML}
+
             </div>
             <button class="delete-activity-btn" data-id="${activity.id}" title="Delete activity">
                 <i class="bx bx-trash"></i>
