@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quick BMI Calculator</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <style>
+        body {
+            background: var(--light);
+            padding: 15px;
+            width: 380px; /* Specific width for the extension-spawned window */
+            min-height: auto;
+        }
+        .card {
+            box-shadow: none; /* Cleaner look for small windows */
+            margin: 0;
+        }
+        .header-mini {
+            border-bottom: 2px solid rgba(108, 99, 255, 0.1);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+        }
+        .header-mini h2 { color: var(--primary); font-size: 1.2rem; margin: 0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header-mini">
+        <h2><i class="fas fa-weight-scale"></i> Quick Log</h2>
+    </div>
+
+    <form id="bmi-form">
+        <div class="form-group">
+            <label>Height (cm)</label>
+            <input type="number" id="height" placeholder="175" step="0.1" required>
+        </div>
+        <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="weight" placeholder="70" step="0.1" required>
+        </div>
+        <button type="submit" class="secondary">
+            <i class="fas fa-calculator"></i> Calculate
+        </button>
+    </form>
+
+    <div id="bmi-result" class="bmi-result" style="display:none; margin-top:20px;">
+    </div>
+</div>
+<script src="../js/bmi.js"></script>
+</body>
+</html>
