@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update UI with user data
     updateUserInfo();
-    loadSummary();
+    updateDashboard();
     updateRecentLogs();
     setupEventListeners();
 });
@@ -52,18 +52,19 @@ function updateUserInfo() {
         }
     }
 }
+async function updateDashboard() {
+    const summary = await fetchSummaries();
 
-// Enhanced summary loading
-async function loadSummary() {
-    try {
-        const summary = await fetchActivitySummary();
-        if (stepsCount) stepsCount.textContent = summary.steps.toLocaleString();
-        if (activeMins) activeMins.textContent = summary.activeMinutes;
-        if (caloriesBurned) caloriesBurned.textContent = summary.caloriesBurned;
-    } catch (error) {
-        console.error('Error loading summary:', error);
-    }
+    document.getElementById('steps-count').textContent =
+        summary.steps || 0;
+
+    document.getElementById('active-mins').textContent =
+        summary.daily?.minutes || 0;
+
+    document.getElementById('calories-burned').textContent =
+        summary.daily?.calories || 0;
 }
+
 
 // Refresh summary button
 if (refreshBtn) {
@@ -90,6 +91,7 @@ if (activityForm) {
 
         try {
             const result = await logActivity(activity);
+            await updateDashboard();
 
             if (result.success) {
                 // Show success message

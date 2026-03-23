@@ -17,8 +17,8 @@ public class HelloController {
 
         String activityName = "";
         String activityType = "";
-        int duration = 0;
-        int calories = 0;
+        int durationMinutes = 0;
+        int caloriesBurned = 0;
 
         for (String param : params) {
             String[] keyValue = param.split("=");
@@ -29,11 +29,11 @@ public class HelloController {
                 case "activityType":
                     activityType = keyValue[1];
                     break;
-                case "duration":
-                    duration = Integer.parseInt(keyValue[1]);
+                case "durationMinutes":
+                    durationMinutes = Integer.parseInt(keyValue[1]);
                     break;
-                case "calories":
-                    calories = Integer.parseInt(keyValue[1]);
+                case "caloriesBurned":
+                    caloriesBurned = Integer.parseInt(keyValue[1]);
                     break;
             }
         }
@@ -42,17 +42,17 @@ public class HelloController {
                 "user1", // mock user
                 activityName,
                 activityType,
-                duration,
-                calories,
+                durationMinutes,
+                caloriesBurned,
                 LocalDate.now()
         );
 
         boolean success = TrainingDataService.addTrainingData(data);
 
         if (success) {
-            return "HTTP/1.1 200 OK\n\nActivity added successfully";
+            return "{\"status\":\"ok\"}";
         } else {
-            return "HTTP/1.1 400 Bad Request\n\nInvalid activity data";
+            return "{\"status\":\"bad\"}";
         }
     }
     public static String handleGetActivities() {
@@ -66,10 +66,10 @@ public class HelloController {
             var a = activities.get(i);
 
             json.append("{")
-                .append("\"name\":\"").append(a.getActivityName()).append("\",")
-                .append("\"type\":\"").append(a.getActivityType()).append("\",")
-                .append("\"duration\":").append(a.getDurationMinutes()).append(",")
-                .append("\"calories\":").append(a.getCaloriesBurned()).append(",")
+                .append("\"activityName\":\"").append(a.getActivityName()).append("\",")
+                .append("\"activitytype\":\"").append(a.getActivityType()).append("\",")
+                .append("\"durationMinutes\":").append(a.getDurationMinutes()).append(",")
+                .append("\"caloriesBurned\":").append(a.getCaloriesBurned()).append(",")
                 .append("\"date\":\"").append(a.getDate()).append("\"")
                 .append("}");
 
@@ -80,7 +80,7 @@ public class HelloController {
 
         json.append("]");
 
-        return "HTTP/1.1 200 OK\nContent-Type: application/json\n\n" + json;
+        return json.toString();
     }
 
 }

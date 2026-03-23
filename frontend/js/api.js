@@ -6,83 +6,16 @@ function getCurrentUser() {
     return userData ? JSON.parse(userData) : null;
 }
 
-// Fetch activity summary from backend
-async function fetchActivitySummary() {  // REMOVED 'export'
-    try {
-        const user = getCurrentUser();
-        if (!user) {
-            throw new Error('User not authenticated');
-        }
 
-        // Get user's activities from backend
-        const response = await fetch(`${API_BASE}/activities`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            }
-        });
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch activities');
-        }
-
-        const responseText = await response.text();
-        const statusLine = responseText.split('\n')[0];
-
-        if (statusLine.includes('200')) {
-            // Parse the JSON data from the response body
-            const jsonStart = responseText.indexOf('[');
-            if (jsonStart === -1) {
-                // Return mock data if no JSON found
-                return getMockSummary();
-            }
-
-            const jsonData = responseText.substring(jsonStart);
-            const activities = JSON.parse(jsonData);
-
-            // Calculate summary from activities
-            return calculateSummaryFromActivities(activities);
-        } else {
-            // Fallback to mock data
-            return getMockSummary();
-        }
-
-    } catch (error) {
-        console.error('Error fetching activity summary:', error);
-        // Return mock data as fallback
-        return getMockSummary();
-    }
+function getMockActivities() {
+    return [
+        { name: 'Morning Jog', duration: 30, calories: 250, date: '2025-01-20', type: 'cardio' },
+        { name: 'Yoga', duration: 45, calories: 180, date: '2025-01-19', type: 'yoga' },
+        { name: 'Cycling', duration: 60, calories: 400, date: '2025-01-18', type: 'cardio' }
+    ];
 }
 
-// Calculate summary from activities
-function calculateSummaryFromActivities(activities) {
-    if (!activities || activities.length === 0) {
-        return getMockSummary();
-    }
-
-    // Calculate totals from last 7 days
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-    const recentActivities = activities.filter(activity => {
-        const activityDate = new Date(activity.date);
-        return activityDate >= sevenDaysAgo;
-    });
-
-    const totalDuration = recentActivities.reduce((sum, activity) => sum + activity.duration, 0);
-    const totalCalories = recentActivities.reduce((sum, activity) => sum + activity.calories, 0);
-
-    // Estimate steps (roughly 100 steps per minute of exercise)
-    const estimatedSteps = Math.round(totalDuration * 100);
-
-    return {
-        steps: estimatedSteps || 8450,
-        activeMinutes: totalDuration || 45,
-        caloriesBurned: totalCalories || 420
-    };
-}
-
-// Mock data fallback
 function getMockSummary() {
     return {
         steps: 8450,
@@ -91,87 +24,118 @@ function getMockSummary() {
     };
 }
 
-// Post new activity to backend
-async function logActivity(activity) {  // REMOVED 'export'
+async function logActivity(activity) {
     try {
         const user = getCurrentUser();
-        if (!user) {
-            throw new Error('User not authenticated');
-        }
+        if (!user) throw new Error('User not logged in');
 
-        // Prepare form data
         const formData = new URLSearchParams();
-        formData.append('activityName', activity.activity);
-        formData.append('activityType', activity.type || 'general');
-        formData.append('duration', activity.duration);
-        formData.append('calories', activity.calories);
+        formData.append('activityName', activity.activityName);
+        formData.append('activityType', activity.activityType || 'general');
+        formData.append('duration', activity.durationMinutes);
+        formData.append('calories', activity.caloriesBurned);
 
         const response = await fetch(`${API_BASE}/activities`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Type': 'application/x-www-form-urlencoded'
             },
             body: formData.toString()
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to log activity');
-        }
+        if (!response.ok) throw new Error('POST failed');
 
-        return { success: true, message: 'Activity logged successfully' };
+        return { success: true };
 
     } catch (error) {
-        console.error('Error logging activity:', error);
-        return { success: false, message: 'Failed to log activity: ' + error.message };
+        console.error('logActivity error:', error);
+
+        // fallback: pretend success but don't crash UI
+        return { success: false };
     }
 }
 
-// Fetch recent logs from backend
-async function getRecentLogs() {  // REMOVED 'export'
+async function fetchActivities() {
     try {
-        const response = await fetch(`${API_BASE}/activities`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            }
-        });
+        const response = await fetch(`${API_BASE}/activities`);
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch activities');
-        }
+        if (!response.ok) throw new Error('GET failed');
 
-        const responseText = await response.text();
-        const jsonStart = responseText.indexOf('[');
+        const text = await response.text();
 
-        if (jsonStart === -1) {
-            return getMockActivities();
-        }
+        const jsonStart = text.indexOf('[');
+        if (jsonStart === -1) throw new Error('Invalid response');
 
-        const jsonData = responseText.substring(jsonStart);
-        const activities = JSON.parse(jsonData);
-
-        // Format activities for display
-        return activities.map(activity => ({
-            activity: activity.name,
-            duration: activity.duration,
-            calories: activity.calories,
-            date: activity.date,
-            type: activity.type
-        }));
+        const json = text.substring(jsonStart);
+        return JSON.parse(json);
 
     } catch (error) {
-        console.error('Error fetching recent logs:', error);
+        console.error('fetchActivities error:', error);
+
         return getMockActivities();
     }
 }
+function calculateDailySummary(activities) {
+    const today = new Date().toISOString().split('T')[0];
 
-// Mock activities fallback
-function getMockActivities() {
-    return [
-        { activity: 'Morning Jog', duration: 30, calories: 250, date: '2025-01-20', type: 'cardio' },
-        { activity: 'Yoga', duration: 45, calories: 180, date: '2025-01-19', type: 'yoga' },
-        { activity: 'Cycling', duration: 60, calories: 400, date: '2025-01-18', type: 'cardio' }
-    ];
+    const todayActivities = activities.filter(a => a.date === today);
+
+    return {
+        minutes: todayActivities.reduce((s, a) => s + a.durationMinutes, 0),
+        calories: todayActivities.reduce((s, a) => s + a.caloriesBurned, 0)
+    };
+}
+
+function calculateWeeklySummary(activities) {
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+
+    const weekly = activities.filter(a =>
+        new Date(a.date) >= weekAgo
+    );
+
+    return {
+        minutes: weekly.reduce((s, a) => s + a.durationMinutes, 0),
+        calories: weekly.reduce((s, a) => s + a.caloriesBurned, 0)
+    };
+}
+
+async function fetchSummaries() {
+    try {
+        const activities = await fetchActivities();
+
+        const daily = calculateDailySummary(activities);
+        const weekly = calculateWeeklySummary(activities);
+
+        return {
+            daily,
+            weekly,
+            steps: daily.minutes * 100 || getMockSummary().steps
+        };
+
+    } catch (error) {
+        console.error('fetchSummaries error:', error);
+
+        return getMockSummary();
+    }
+}
+
+async function getRecentLogs() {
+    try {
+        const activities = await fetchActivities();
+
+        return activities.map(a => ({
+            activity: a.activityName,
+            duration: a.durationMinutes,
+            calories: a.caloriesBurned,
+            date: a.date,
+            type: a.activityType
+        }));
+
+    } catch (error) {
+        console.error('getRecentLogs error:', error);
+        return getMockActivities();
+    }
 }
 
 // Calculate BMI locally
@@ -212,3 +176,4 @@ async function saveUserMeasurements(height, weight) {  // REMOVED 'export'
         return { success: false, message: 'Failed to save measurements: ' + error.message };
     }
 }
+

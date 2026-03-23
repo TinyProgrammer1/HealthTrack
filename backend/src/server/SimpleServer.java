@@ -15,8 +15,8 @@ import src.controller.GoalDatabase;
 public class SimpleServer {
     public static void main(String[] args) throws Exception {
         UserDatabase.initialize(); // creates our table
-        GoalDatabase.initialize();
         FoodDatabase.initialize();
+        GoalDatabase.initialize();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
