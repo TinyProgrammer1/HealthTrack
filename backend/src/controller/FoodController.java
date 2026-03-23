@@ -85,4 +85,48 @@ public class FoodController {
         httpExchange.getResponseBody().write(json.toString().getBytes(StandardCharsets.UTF_8));
         httpExchange.getResponseBody().close();
     }
+
+    public static void updateFood(HttpExchange httpExchange) throws IOException {
+        String body = readBody(httpExchange);
+        String[] list = body.split("&");
+
+        int id = Integer.parseInt(list[0].split("=")[1]);
+        String username = URLDecoder.decode(list[1].split("=")[1], StandardCharsets.UTF_8);
+        String name = URLDecoder.decode(list[2].split("=")[1], StandardCharsets.UTF_8);
+        String category = URLDecoder.decode(list[3].split("=")[1], StandardCharsets.UTF_8);
+        double calories = Double.parseDouble(list[4].split("=")[1]);
+        int servings = Integer.parseInt(list[5].split("=")[1]);
+        double servingSize = Double.parseDouble(list[6].split("=")[1]);
+        String servingUnit = URLDecoder.decode(list[7].split("=")[1], StandardCharsets.UTF_8);
+        String date = URLDecoder.decode(list[8].split("=")[1], StandardCharsets.UTF_8);
+
+        Food food = new Food(username, name, category, calories, servings, servingSize, servingUnit, date);
+        food.setId(id); // VERY IMPORTANT
+
+        FoodDatabase.updateFood(food);
+
+        httpExchange.sendResponseHeaders(200, 0);
+        httpExchange.getResponseBody().write("Food updated successfully".getBytes());
+        httpExchange.getResponseBody().close();
+    }
+
+    // DELETE food
+    public static void deleteFood(HttpExchange httpExchange) throws IOException {
+        String query = httpExchange.getRequestURI().getQuery();
+
+        if (query == null || !query.contains("id=")) {
+            httpExchange.sendResponseHeaders(400, 0);
+            httpExchange.getResponseBody().write("ID required".getBytes());
+            httpExchange.getResponseBody().close();
+            return;
+        }
+
+        int id = Integer.parseInt(query.split("=")[1]);
+
+        FoodDatabase.deleteFood(id);
+
+        httpExchange.sendResponseHeaders(200, 0);
+        httpExchange.getResponseBody().write("Food deleted successfully".getBytes());
+        httpExchange.getResponseBody().close();
+    }
 }

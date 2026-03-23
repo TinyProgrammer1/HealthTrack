@@ -213,7 +213,7 @@ public class SimpleServer {
         server.createContext("/foods", exchange -> {
             // CORS headers
             exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-            exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+            exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
             exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
 
             // Handle preflight OPTIONS request
@@ -223,10 +223,20 @@ public class SimpleServer {
             }
 
             try {
-                if ("POST".equals(exchange.getRequestMethod())) {
+                String method = exchange.getRequestMethod();
+
+                if ("POST".equals(method)) {
                     FoodController.addFood(exchange);
-                } else if ("GET".equals(exchange.getRequestMethod())) {
+
+                } else if ("GET".equals(method)) {
                     FoodController.getFood(exchange);
+
+                } else if ("PUT".equals(method)) {
+                    FoodController.updateFood(exchange);
+
+                } else if ("DELETE".equals(method)) {
+                    FoodController.deleteFood(exchange);
+
                 } else {
                     exchange.sendResponseHeaders(405, -1);
                 }
