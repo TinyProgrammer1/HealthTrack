@@ -34,6 +34,8 @@ function processActivities(storageKey) {
         // Mark as completed if passed
         if (activityDate < now && !activity.completedAt) {
             activity.completedAt = now.toISOString();
+          
+            // sendCompletedActivityToBackend(activity);   //  SEND TO BACKEND
         }
     });
 

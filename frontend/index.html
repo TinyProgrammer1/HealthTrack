@@ -47,27 +47,52 @@
         <section class="card summary">
             <h2><i class="fas fa-chart-line"></i> Weekly Performance</h2>
             <p class="card-subtitle">Your fitness journey at a glance</p>
-
+<!-- 
             <div class="summary-stats">
                 <div class="stat">
                     <h3>Steps</h3>
                     <p id="steps-count">8,450</p>
-                    <div class="progress-bar">
+                    <div class="progress-fill" id="steps-progress"></div>
                         <div class="progress-fill" style="width: 70%; background: var(--primary);"></div>
                     </div>
                 </div>
                 <div class="stat">
                     <h3>Active Minutes</h3>
                     <p id="active-mins">45</p>
-                    <div class="progress-bar">
+                    <div class="progress-bar" id="active-progress"></div>
                         <div class="progress-fill" style="width: 60%; background: var(--success);"></div>
                     </div>
                 </div>
                 <div class="stat">
                     <h3>Calories Burned</h3>
                     <p id="calories-burned">420</p>
-                    <div class="progress-bar">
+                    <div class="progress-bar" id="calories-progress"></div>
                         <div class="progress-fill" style="width: 85%; background: var(--warning);"></div>
+                    </div>
+                </div>
+            </div> -->
+            <div class="summary-stats">
+                <div class="stat">
+                    <h3>Steps</h3>
+                    <p id="steps-count">8,450</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="steps-progress" style="width: 70%; background: var(--primary);"></div>
+                     </div>
+                </div>
+
+                <div class="stat">
+                    <h3>Active Minutes</h3>
+                    <p id="active-mins">45</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="active-progress" style="width: 60%; background: var(--success);"></div>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <h3>Calories Burned</h3>
+                    <p id="calories-burned">420</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="calories-progress" style="width: 85%; background: var(--warning);"></div>
                     </div>
                 </div>
             </div>
@@ -75,7 +100,7 @@
             <div class="summary-footer">
                 <div class="trend">
                     <i class="fas fa-arrow-up" style="color: var(--success);"></i>
-                    <span>12% increase from last week</span>
+                    <span>This week</span>
                 </div>
                 <button id="refresh-summary">
                     <i class="fas fa-sync-alt"></i> Refresh Dashboard

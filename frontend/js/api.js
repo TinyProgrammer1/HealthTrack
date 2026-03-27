@@ -23,6 +23,27 @@ function getMockSummary() {
         caloriesBurned: 420
     };
 }
+function getPlannerActivities() {
+    const user = getCurrentUser();
+    if (!user) return [];
+
+    const storageKey = `healthtrack_activities_${user.username}`;
+    const stored = localStorage.getItem(storageKey);
+
+    if (!stored) return [];
+
+    return JSON.parse(stored);
+}
+function normalizePlannerActivities(plannerActivities) {
+    return plannerActivities
+        .filter(a => a.completedAt) // only completed
+        .map(a => ({
+            activityName: a.name,
+            durationMinutes: a.duration,
+            caloriesBurned: 65 * (a.duration / 60),
+            date: a.date
+        }));
+}
 
 async function logActivity(activity) {
     try {
@@ -30,10 +51,12 @@ async function logActivity(activity) {
         if (!user) throw new Error('User not logged in');
 
         const formData = new URLSearchParams();
-        formData.append('activityName', activity.activityName);
-        formData.append('activityType', activity.activityType || 'general');
-        formData.append('duration', activity.durationMinutes);
-        formData.append('calories', activity.caloriesBurned);
+        formData.append('userID', activity.user)
+        formData.append('activityName', activity.activity);
+        formData.append('activityType', activity.Type || 'general');
+        formData.append('durationMinutes', activity.duration);
+        formData.append('caloriesBurned', activity.calories);
+        formData.append('date', activity.date);
 
         const response = await fetch(`${API_BASE}/activities`, {
             method: 'POST',
@@ -44,7 +67,6 @@ async function logActivity(activity) {
         });
 
         if (!response.ok) throw new Error('POST failed');
-
         return { success: true };
 
     } catch (error) {
@@ -57,7 +79,11 @@ async function logActivity(activity) {
 
 async function fetchActivities() {
     try {
-        const response = await fetch(`${API_BASE}/activities`);
+        const user = getCurrentUser();
+        if (!user) throw new Error('User not logged in');
+
+        // Send username as a query parameter
+        const response = await fetch(`${API_BASE}/activities?username=${encodeURIComponent(user.username)}`);
 
         if (!response.ok) throw new Error('GET failed');
 
@@ -72,7 +98,8 @@ async function fetchActivities() {
     } catch (error) {
         console.error('fetchActivities error:', error);
 
-        return getMockActivities();
+        const plannerActivities = getPlannerActivities();
+        return normalizePlannerActivities(plannerActivities);
     }
 }
 function calculateDailySummary(activities) {
@@ -95,8 +122,8 @@ function calculateWeeklySummary(activities) {
     );
 
     return {
-        minutes: weekly.reduce((s, a) => s + a.durationMinutes, 0),
-        calories: weekly.reduce((s, a) => s + a.caloriesBurned, 0)
+        durationMinutes: weekly.reduce((s, a) => s + a.durationMinutes, 0),
+        caloriesBurned: weekly.reduce((s, a) => s + a.caloriesBurned, 0)
     };
 }
 
@@ -106,11 +133,12 @@ async function fetchSummaries() {
 
         const daily = calculateDailySummary(activities);
         const weekly = calculateWeeklySummary(activities);
-
+        // daily not to sure right now
+        // focus on weekly
         return {
-            daily,
-            weekly,
-            steps: daily.minutes * 100 || getMockSummary().steps
+            steps: daily.minutes * 100,
+            durationMinutes: weekly.durationMinutes,
+            caloriesBurned: weekly.caloriesBurned
         };
 
     } catch (error) {

@@ -1,10 +1,12 @@
 package src.controller;
 
 import src.model.TrainingData;
+import src.model.User;
 import src.server.TrainingDataService;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Date;
 
 public class HelloController {
 
@@ -15,14 +17,19 @@ public class HelloController {
 
         String[] params = requestBody.split("&");
 
+        String username = "";
         String activityName = "";
         String activityType = "";
         int durationMinutes = 0;
         int caloriesBurned = 0;
+        LocalDate date = LocalDate.now();
 
         for (String param : params) {
             String[] keyValue = param.split("=");
             switch (keyValue[0]) {
+                case "userID":
+                    username = keyValue[1];
+                    break;
                 case "activityName":
                     activityName = keyValue[1];
                     break;
@@ -35,18 +42,30 @@ public class HelloController {
                 case "caloriesBurned":
                     caloriesBurned = Integer.parseInt(keyValue[1]);
                     break;
+                case "date":
+                    date  = LocalDate.parse(keyValue[1]);
+                    
             }
         }
 
+        // Check if user exists
+        User user = UserDatabase.getUser(username);
+        if (user == null) {
+            return "{\"status\":\"bad\", \"message\":\"User not found\"}";
+        }
+
         TrainingData data = new TrainingData(
-                "user1", // mock user
+                username, 
                 activityName,
                 activityType,
                 durationMinutes,
                 caloriesBurned,
-                LocalDate.now()
+                date
         );
-
+        
+        if (!UserDatabase.doesUserExist(username)) {
+            return "{\"status\":\"error\",\"message\":\"User not found\"}";
+        }
         boolean success = TrainingDataService.addTrainingData(data);
 
         if (success) {
@@ -55,9 +74,13 @@ public class HelloController {
             return "{\"status\":\"bad\"}";
         }
     }
-    public static String handleGetActivities() {
+    public static String handleGetActivities(String username) {
+        
+        if (!UserDatabase.doesUserExist(username)) {
+             return "[]";
+        }
 
-        var activities = TrainingDataService.getTrainingDataByUser("user1");
+        var activities = TrainingDataService.getTrainingDataByUser(username);
 
         StringBuilder json = new StringBuilder();
         json.append("[");
@@ -67,7 +90,7 @@ public class HelloController {
 
             json.append("{")
                 .append("\"activityName\":\"").append(a.getActivityName()).append("\",")
-                .append("\"activitytype\":\"").append(a.getActivityType()).append("\",")
+                .append("\"activityType\":\"").append(a.getActivityType()).append("\",")
                 .append("\"durationMinutes\":").append(a.getDurationMinutes()).append(",")
                 .append("\"caloriesBurned\":").append(a.getCaloriesBurned()).append(",")
                 .append("\"date\":\"").append(a.getDate()).append("\"")

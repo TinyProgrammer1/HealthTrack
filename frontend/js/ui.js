@@ -56,31 +56,53 @@ async function updateDashboard() {
     const summary = await fetchSummaries();
 
     document.getElementById('steps-count').textContent =
-        summary.steps || 0;
+        summary.steps;
 
     document.getElementById('active-mins').textContent =
-        summary.daily?.minutes || 0;
+        summary.durationMinutes;
 
     document.getElementById('calories-burned').textContent =
-        summary.daily?.calories || 0;
-}
+        summary.caloriesBurned;
 
+    console.log("dashboard Refreshed")
+
+    // Update progress bars
+    updateProgress('steps',  summary.steps, 10000);
+    updateProgress('active',  summary.durationMinutes, 300);
+    updateProgress('calories', summary.caloriesBurned, 3500);
+
+}
+function updateProgress(type, value, goal) {
+    const percentage = Math.min((value / goal) * 100, 100);
+
+    let elementId = '';
+    if (type === 'steps') elementId = 'steps-progress';
+    if (type === 'active') elementId = 'active-progress';
+    if (type === 'calories') elementId = 'calories-progress';
+
+    const bar = document.getElementById(elementId);
+    if (bar) {
+        bar.style.width = percentage + '%';
+    }
+}
 
 // Refresh summary button
 if (refreshBtn) {
-    refreshBtn.addEventListener('click', loadSummary);
+    refreshBtn.addEventListener('click', updateDashboard);
 }
 
 // Enhanced activity logging
 if (activityForm) {
     activityForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-
+        currentUser = document.getElementById('username').textContent
         const activity = {
+            user: currentUser.username,
             activity: document.getElementById('activity-name').value,
             duration: parseInt(document.getElementById('activity-duration').value),
-            calories: parseInt(document.getElementById('activity-calories').value),
-            type: 'general' // Default type
+            calories: 65*( parseInt(document.getElementById('activity-duration').value)/60),
+            type: 'general' ,// Default type
+            date: document.getElementById('activity-date').value
         };
 
         // Show loading state
@@ -91,7 +113,7 @@ if (activityForm) {
 
         try {
             const result = await logActivity(activity);
-            await updateDashboard();
+
 
             if (result.success) {
                 // Show success message
@@ -109,7 +131,7 @@ if (activityForm) {
                 }, 1000);
 
                 updateRecentLogs();
-                loadSummary(); // Refresh summary with new data
+                updateDashboard(); // Refresh summary with new data
 
             } else {
                 throw new Error(result.message);

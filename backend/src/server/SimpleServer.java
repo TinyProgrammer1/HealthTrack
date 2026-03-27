@@ -17,6 +17,7 @@ public class SimpleServer {
         UserDatabase.initialize(); // creates our table
         FoodDatabase.initialize();
         GoalDatabase.initialize();
+        TrainingDataService.initialize();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
@@ -36,13 +37,28 @@ public class SimpleServer {
             if (exchange.getRequestMethod().equalsIgnoreCase("POST")) {
                 String body = new String(exchange.getRequestBody().readAllBytes());
                 String response = src.controller.HelloController.handleAddActivity(body);
-                exchange.sendResponseHeaders(200, response.length());
+                int status = response.contains("\"status\":\"ok\"") ? 200 : 400;
+                exchange.sendResponseHeaders(status, response.length());
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
                 OutputStream os = exchange.getResponseBody();
                 os.write(response.getBytes());
                 os.close();
             } else if (exchange.getRequestMethod().equalsIgnoreCase("GET")) {
-                String response = src.controller.HelloController.handleGetActivities();
-                exchange.sendResponseHeaders(200, response.length());
+                String query = exchange.getRequestURI().getQuery();
+                String[] params = query.split("&");
+
+                String username = null;
+                for (String param : params) {
+                    String[] keyValue = param.split("=");
+                    if (keyValue[0].equals("username")) {
+                        username = keyValue[1];
+                        break;
+                    }
+                 }
+
+                String response = src.controller.HelloController.handleGetActivities(username);
+                int status = response.contains("\"status\":\"ok\"") ? 200 : 400;
+                exchange.sendResponseHeaders(status, response.length());
                 OutputStream os = exchange.getResponseBody();
                 os.write(response.getBytes());
                 os.close();
