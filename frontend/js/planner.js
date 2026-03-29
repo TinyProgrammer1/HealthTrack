@@ -22,30 +22,32 @@ function getUserStorageKey(baseKey) {
 }
 
 // -----------------------------
-// Cleanup + auto-complete logic
+// Cleanup: auto-complete past activities + delete completed > 7 days
 // -----------------------------
-function processActivities(storageKey) {
+function cleanupActivities(storageKey) {
+    const stored = localStorage.getItem(storageKey);
+    if (!stored) return;
+
     const now = new Date();
     const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
 
-    activities.forEach(activity => {
-        const activityDate = new Date(`${activity.date}T${activity.time}`);
+    let acts = JSON.parse(stored);
 
-        // Mark as completed if passed
+    acts.forEach(activity => {
+        const activityDate = new Date(`${activity.date}T${activity.time}`);
         if (activityDate < now && !activity.completedAt) {
             activity.completedAt = now.toISOString();
         }
     });
 
-    // Remove completed older than 7 days
-    activities = activities.filter(activity => {
+    acts = acts.filter(activity => {
         if (!activity.completedAt) return true;
-
         const completedDate = new Date(activity.completedAt);
         return (now - completedDate) < ONE_WEEK;
     });
 
-    localStorage.setItem(storageKey, JSON.stringify(activities));
+    localStorage.setItem(storageKey, JSON.stringify(acts));
+    activities = acts;
 }
 
 // -----------------------------
@@ -63,7 +65,7 @@ window.addEventListener('DOMContentLoaded', () => {
         activities = JSON.parse(stored);
     }
 
-    processActivities(storageKey);
+    cleanupActivities(storageKey);
 
     // Tell UI file to render
     if (window.renderPlannerUI) {
@@ -88,7 +90,9 @@ if (plannerForm) {
         const duration = parseInt(
             document.getElementById('activity-duration').value
         );
-        const notes = document.getElementById('activity-notes') ? document.getElementById('activity-notes').value.trim() : "";
+        const notes = document.getElementById('activity-notes')
+            ? document.getElementById('activity-notes').value.trim()
+            : "";
 
         if (!name || !date || !time || isNaN(duration)) return;
 
@@ -107,11 +111,10 @@ if (plannerForm) {
         const storageKey = getUserStorageKey('healthtrack_activities');
         localStorage.setItem(storageKey, JSON.stringify(activities));
 
-        // Dispatch a custom event to notify other tabs/pages
         window.dispatchEvent(new CustomEvent('activitiesUpdated', {
             detail: { activities }
         }));
 
-        location.reload(); // reload so UI re-groups properly
+        location.reload();
     });
 }
