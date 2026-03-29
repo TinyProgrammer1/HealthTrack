@@ -203,10 +203,12 @@ function addActivityToPlannerList(list, activity) {
 
 // -----------------------------
 // Helper function to format date nicely
+// FIXED: parse date parts manually to avoid UTC offset shifting the day back
 // -----------------------------
 function formatDate(dateString) {
     const options = { weekday: 'short', month: 'short', day: 'numeric' };
-    const date = new Date(dateString);
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day); // local time, not UTC
     return date.toLocaleDateString('en-US', options);
 }
 
