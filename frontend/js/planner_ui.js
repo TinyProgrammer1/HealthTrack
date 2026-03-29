@@ -59,7 +59,6 @@ function createSection(title) {
     if (title === 'Completed') {
         const note = document.createElement("span");
         note.classList.add("section-note");
-        note.innerHTML = "<i class='bx bx-info-circle'></i> Auto-deletes after 7 days";
         header.appendChild(note);
     }
 
