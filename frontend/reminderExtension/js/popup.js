@@ -112,4 +112,84 @@ document.addEventListener('DOMContentLoaded', () => {
 	dashboardBtn.addEventListener('click', () => {
 		chrome.tabs.create({ url: ENV.DASHBOARD_URL });
 	});
+
+	loadGoalsIntoPopup();
 });
+
+function loadGoalsIntoPopup() {
+    // 1. Check if the extension knows who is logged in (from our sync earlier!)
+    chrome.storage.local.get(['currentUser'], async (data) => {
+        const listContainer = document.getElementById('popup-goals-list');
+        
+        if (!data.currentUser || !data.currentUser.user) {
+            listContainer.innerHTML = '<li style="text-align: center; color: gray; padding: 10px;">Please log in on the dashboard first.</li>';
+            return;
+        }
+
+        const username = data.currentUser.user.username; 
+        let goalsToDisplay = data.currentUser.goals || [];
+
+        /*
+        try {
+            // Using the backend URL (make sure ENV.BACKEND_URL is accessible if using config.js)
+            const response = await fetch(`http://localhost:8080/goals?username=${username}`);
+            const allGoals = await response.json();
+            
+            // Filter to only show incomplete daily goals in the popup
+            goalsToDisplay = allGoals.filter(goal => goal.completed === false && goal.type === 'daily');
+        } catch (error) {
+            console.error("Popup failed to fetch from backend:", error);
+            listContainer.innerHTML = '<li style="color: red; padding: 10px;">Backend offline.</li>';
+            return;
+        }
+        */
+
+        goalsToDisplay = goalsToDisplay.filter(goal => goal.completed === false && goal.type === 'daily');
+
+        listContainer.innerHTML = ''; 
+
+        if (goalsToDisplay.length === 0) {
+            listContainer.innerHTML = '<li style="text-align: center; color: gray; padding: 10px;">You are all caught up for today!</li>';
+            return;
+        }
+
+
+        goalsToDisplay.forEach(goal => {
+            const li = document.createElement('li');
+            li.style.cssText = "background: rgba(54, 211, 153, 0.1); margin-bottom: 8px; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px;";
+            
+            li.innerHTML = `
+                <input type="checkbox" id="popup-check-${goal.id}" style="width: 18px; height: 18px; cursor: pointer;">
+                <label for="popup-check-${goal.id}" id="popup-label-${goal.id}" style="font-size: 0.9rem; font-weight: 500; cursor: pointer; flex: 1;">
+                    ${goal.text}
+                </label>
+            `;
+            listContainer.appendChild(li);
+			const checkbox = li.querySelector(`#popup-check-${goal.id}`);
+            const label = li.querySelector(`#popup-label-${goal.id}`);
+
+            checkbox.addEventListener('change', (e) => {
+				const isChecked = e.target.checked;
+
+				chrome.runtime.sendMessage({
+					action: "UPDATE_GOAL_STATUS",
+					goalId: goal.id,
+					completed: isChecked
+				});
+
+                if (isChecked) {
+                    label.style.textDecoration = "line-through";
+                    label.style.color = "gray";
+                    
+                    setTimeout(() => {
+                        li.style.opacity = "0.3";
+                    }, 500);
+                } else {
+                    label.style.textDecoration = "none";
+                    label.style.color = "black";
+                    li.style.opacity = "1";
+                }
+            });
+        });
+    });
+}
