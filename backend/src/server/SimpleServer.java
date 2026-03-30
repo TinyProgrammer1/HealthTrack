@@ -231,10 +231,18 @@ public class SimpleServer {
                 } else if ("GET".equals(method)) {
                     FoodController.getFood(exchange);
 
+
                 } else if ("PUT".equals(method)) {
                     FoodController.updateFood(exchange);
 
                 } else if ("DELETE".equals(method)) {
+                    // need a meal id
+                    String path = exchange.getRequestURI().getPath();
+                    String foodId = path.split("/")[path.split("/").length - 1];
+                    // front end creates this id
+                    // fetch(`/api/meals/${mealId}`, {
+                    //    method: 'DELETE'
+                    //}); we should add a variable to delete food so that we can delete 
                     FoodController.deleteFood(exchange);
 
                 } else {

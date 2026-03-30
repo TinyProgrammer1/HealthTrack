@@ -114,7 +114,7 @@ public class FoodController {
     public static void deleteFood(HttpExchange httpExchange) throws IOException {
         String query = httpExchange.getRequestURI().getQuery();
 
-        if (query == null || !query.contains("id=")) {
+        if (query == null || !query.contains("id=")) { // might have to adjust this
             httpExchange.sendResponseHeaders(400, 0);
             httpExchange.getResponseBody().write("ID required".getBytes());
             httpExchange.getResponseBody().close();
