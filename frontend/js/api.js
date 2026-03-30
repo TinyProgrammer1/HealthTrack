@@ -36,12 +36,11 @@ function getPlannerActivities() {
 }
 function normalizePlannerActivities(plannerActivities) {
     return plannerActivities
-        .filter(a => a.completedAt) // only completed
         .map(a => ({
             activityName: a.name,
             durationMinutes: a.duration,
             caloriesBurned: 65 * (a.duration / 60),
-            date: a.date
+            date: new Date(a.date)
         }));
 }
 
@@ -93,8 +92,16 @@ async function fetchActivities() {
         if (jsonStart === -1) throw new Error('Invalid response');
 
         const json = text.substring(jsonStart);
-        return JSON.parse(json);
 
+        const data = JSON.parse(json);
+        if (!data || data.length === 0) {
+            console.log('Activites in database is empty');
+            const plannerActivities = getPlannerActivities();
+            return normalizePlannerActivities(plannerActivities);
+        }
+
+        return data;
+  
     } catch (error) {
         console.error('fetchActivities error:', error);
 
@@ -136,7 +143,7 @@ async function fetchSummaries() {
         // daily not to sure right now
         // focus on weekly
         return {
-            steps: daily.minutes * 100,
+            steps: weekly.durationMinutes * 100,
             durationMinutes: weekly.durationMinutes,
             caloriesBurned: weekly.caloriesBurned
         };

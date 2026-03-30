@@ -67,7 +67,7 @@ async function updateDashboard() {
     console.log("dashboard Refreshed")
 
     // Update progress bars
-    updateProgress('steps',  summary.steps, 10000);
+    updateProgress('steps',  summary.steps, 70000);
     updateProgress('active',  summary.durationMinutes, 300);
     updateProgress('calories', summary.caloriesBurned, 3500);
 
