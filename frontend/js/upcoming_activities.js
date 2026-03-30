@@ -56,11 +56,50 @@ function getCaloriesData() {
 }
 
 // -----------------------------
-// Save calories data to storage
+// Save activity log data to storage
 // -----------------------------
 function saveCaloriesData(data) {
     const key = getUserStorageKey('healthtrack_activity_calories');
     localStorage.setItem(key, JSON.stringify(data));
+}
+
+// -----------------------------
+// POST completed activity to backend
+// -----------------------------
+// Returns the backend-assigned DB id (or null on failure)
+async function postActivityLog(activity, calories, steps, duration) {
+    if (!currentUser) return null;
+    try {
+        const res = await fetch('http://localhost:8080/activity-log', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: currentUser.username,
+                activityName: activity.name,
+                date: activity.date,
+                duration: duration != null ? duration : (activity.duration || 0),
+                caloriesBurned: calories || 0,
+                steps: steps || 0,
+                notes: activity.notes || ''
+            })
+        });
+        if (res.ok) {
+            const json = await res.json();
+            return json.id || null;
+        }
+    } catch (e) {
+        console.warn('Could not save activity log to backend:', e);
+    }
+    return null;
+}
+
+async function deleteActivityLog(dbId) {
+    if (!dbId) return;
+    try {
+        await fetch(`http://localhost:8080/activity-log?id=${dbId}`, { method: 'DELETE' });
+    } catch (e) {
+        console.warn('Could not delete activity log from backend:', e);
+    }
 }
 
 // -----------------------------
@@ -81,12 +120,14 @@ function saveCheckedActivities(ids) {
 }
 
 // -----------------------------
-// Show calorie prompt modal
+// Show activity check-in modal (calories + steps + duration)
 // -----------------------------
 function showCalorieModal(activity, onSave) {
     // Remove any existing modal
     const existing = document.getElementById('calorie-checkin-modal');
     if (existing) existing.remove();
+
+    const duration = activity.duration || 0;
 
     const modal = document.createElement('div');
     modal.id = 'calorie-checkin-modal';
@@ -103,12 +144,25 @@ function showCalorieModal(activity, onSave) {
                     </div>
                 </div>
                 <div class="calorie-modal-body">
-                    <label>How many calories did you burn?</label>
+                    <label>Calories burned</label>
                     <div class="calorie-input-row">
                         <input type="number" id="calorie-modal-input" placeholder="e.g. 250" min="0" max="9999" />
                         <span class="calorie-unit">kcal</span>
                     </div>
-                    <p class="calorie-hint">Don't know? Leave blank and we'll skip it.</p>
+
+                    <label style="margin-top: 14px; display: block;">Steps walked</label>
+                    <div class="calorie-input-row">
+                        <input type="number" id="steps-modal-input" placeholder="e.g. 3000" min="0" max="99999" />
+                        <span class="calorie-unit">steps</span>
+                    </div>
+
+                    <label style="margin-top: 14px; display: block;">Duration</label>
+                    <div class="calorie-input-row">
+                        <input type="number" id="duration-modal-input" value="${duration}" min="0" max="999" />
+                        <span class="calorie-unit">min</span>
+                    </div>
+
+                    <p class="calorie-hint">Leave any field blank to record 0.</p>
                 </div>
                 <div class="calorie-modal-actions">
                     <button class="calorie-modal-skip" id="calorie-modal-skip">Skip</button>
@@ -121,17 +175,21 @@ function showCalorieModal(activity, onSave) {
     `;
     document.body.appendChild(modal);
 
-    // Focus input
     setTimeout(() => {
         document.getElementById('calorie-modal-input').focus();
     }, 100);
 
     // Save handler
     document.getElementById('calorie-modal-save').addEventListener('click', () => {
-        const val = document.getElementById('calorie-modal-input').value;
-        const calories = val !== '' ? parseInt(val) : null;
+        const calVal  = document.getElementById('calorie-modal-input').value;
+        const stepVal = document.getElementById('steps-modal-input').value;
+        const durVal  = document.getElementById('duration-modal-input').value;
         modal.remove();
-        onSave(calories);
+        onSave({
+            calories: calVal  !== '' ? parseInt(calVal)  : 0,
+            steps:    stepVal !== '' ? parseInt(stepVal) : 0,
+            duration: durVal  !== '' ? parseInt(durVal)  : duration
+        });
     });
 
     // Skip handler
@@ -165,16 +223,18 @@ function addActivityToDOM(activity, checkedIds, caloriesData) {
 
     const isPast = isActivityPast(activity);
     const isChecked = checkedIds.includes(String(activity.id));
-    const savedCalories = caloriesData[String(activity.id)];
+    const savedData = caloriesData[String(activity.id)];
 
     const notesHTML = activity.notes ? `
         <div style="font-size: 0.85em; color: gray; margin-top: 5px; font-style: italic;">
             <i class='bx bx-note'></i> "${activity.notes}"
         </div>` : '';
 
-    const caloriesHTML = isChecked && savedCalories != null ? `
+    const caloriesHTML = isChecked && savedData ? `
         <div class="activity-calories-badge">
-            <i class="fas fa-fire"></i> ${savedCalories} kcal burned
+            <i class="fas fa-fire"></i> ${savedData.calories || 0} kcal
+            &nbsp;·&nbsp;<i class="fas fa-shoe-prints"></i> ${savedData.steps || 0} steps
+            &nbsp;·&nbsp;<i class="fas fa-clock"></i> ${savedData.duration || 0} min
         </div>` : '';
 
     const checkboxHTML = isPast ? `
@@ -205,8 +265,7 @@ function addActivityToDOM(activity, checkedIds, caloriesData) {
         const checkbox = li.querySelector('.activity-checkbox');
         checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
-                // Show calorie modal
-                showCalorieModal(activity, (calories) => {
+                showCalorieModal(activity, async (result) => {
                     // Save checked state
                     const ids = getCheckedActivities();
                     if (!ids.includes(String(activity.id))) {
@@ -214,33 +273,34 @@ function addActivityToDOM(activity, checkedIds, caloriesData) {
                     }
                     saveCheckedActivities(ids);
 
-                    // Save calories if provided
-                    if (calories !== null) {
-                        const data = getCaloriesData();
-                        data[String(activity.id)] = calories;
-                        data[`${activity.id}_date`] = activity.date;
-                        saveCaloriesData(data);
+                    // Save metrics to localStorage
+                    const logData = result || { calories: 0, steps: 0, duration: activity.duration || 0 };
+                    const data = getCaloriesData();
+                    data[String(activity.id)] = logData;
+                    saveCaloriesData(data);
+
+                    // Update weekly stats immediately from localStorage
+                    if (window.loadWeeklyPerformance) {
+                        window.loadWeeklyPerformance();
                     }
 
-                    // Refresh weekly performance chart
-                    if (window.updateWeeklyCaloriesChart) {
-                        window.updateWeeklyCaloriesChart();
-                    }
+                    // Fire-and-forget backend log (for persistence)
+                    postActivityLog(activity, logData.calories, logData.steps, logData.duration);
 
                     loadUpcomingActivities();
                 });
             } else {
-                // Uncheck — remove from checked list and calories
+                // Uncheck — remove from checked list and log data, refresh stats
                 let ids = getCheckedActivities();
                 ids = ids.filter(id => id !== String(activity.id));
                 saveCheckedActivities(ids);
+
                 const data = getCaloriesData();
                 delete data[String(activity.id)];
-                delete data[`${activity.id}_date`];
                 saveCaloriesData(data);
 
-                if (window.updateWeeklyCaloriesChart) {
-                    window.updateWeeklyCaloriesChart();
+                if (window.loadWeeklyPerformance) {
+                    window.loadWeeklyPerformance();
                 }
                 loadUpcomingActivities();
             }
