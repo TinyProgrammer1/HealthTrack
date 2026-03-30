@@ -384,7 +384,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
 
         // Create new meal with user ID
         const newMeal = {
-            id: Date.now(),
             name: mealName,
             type: mealType,
             calories: mealCalories,
@@ -393,23 +392,15 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             userId: currentUser.username
         };
 
-        console.log('New meal created:', newMeal);
-
-        // Save to database
         const saved = await saveMealToDatabase(newMeal);
 
         if (saved) {
-            // Add to meals array
-            meals.push(newMeal);
-
-            // Update UI
-            updateCalorieDisplay();
-            renderTodayMeals();
+            // RE-FETCH FROM DATABASE -> this is the fix to the temporary front end problem
+            await loadMealsFromDatabase();
 
             // Reset form
             e.target.reset();
 
-            // Show success notification
             showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
         }
     }
@@ -537,24 +528,44 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     `;
     }
 
-    // Delete a meal (you'll need to implement backend delete)
-    function deleteMeal(mealId) {
+    async function deleteMeal(mealId) {
         if (!currentUser) return;
 
         if (confirm('Delete this meal?')) {
-            meals = meals.filter(meal => meal.id !== mealId);
-            // TODO: Add backend delete functionality when available
-            // For now, just update UI
-            updateCalorieDisplay();
-            renderTodayMeals();
+            console.log("Trying to delete mealId:", mealId);
 
-            // If history is open, refresh it
-            const historySection = document.getElementById('history-section');
-            if (historySection && historySection.style.display === 'block') {
-                loadHistoryForDate();
+            try {
+                const response = await fetch(`${API_BASE}/foods/${mealId}`, {
+                    method: 'DELETE',
+                    // could convert to json later
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete meal');
+                }
+
+                console.log("Before delete:", meals);
+
+                const id = Number(mealId);
+                meals = meals.filter(meal => meal.id !== id);
+
+                console.log("After delete:", meals);
+
+                updateCalorieDisplay();
+                renderTodayMeals();
+
+                // refresh history if open
+                const historySection = document.getElementById('history-section');
+                if (historySection && historySection.style.display === 'block') {
+                    loadHistoryForDate();
+                }
+
+                showNotification('Meal deleted successfully', 'success');
+
+            } catch (error) {
+                console.error(error);
+                showNotification('Failed to delete meal', 'error');
             }
-
-            showNotification('Meal deleted (local only - database delete coming soon)', 'info');
         }
     }
 

@@ -239,8 +239,9 @@ public class SimpleServer {
 
                 } else if ("DELETE".equals(method)) {
                     // need a meal id
-                    String path = exchange.getRequestURI().getPath();
-                    String foodId = path.split("/")[path.split("/").length - 1];
+                    String path = exchange.getRequestURI().getPath(); // the uri is smth like /food/id=?
+                    String [] parts = path.split("/"); // we split at the slash
+                    String foodId = parts[parts.length - 1]; // just grab the id
                     // front end creates this id
                     // fetch(`/api/meals/${mealId}`, {
                     //    method: 'DELETE'
