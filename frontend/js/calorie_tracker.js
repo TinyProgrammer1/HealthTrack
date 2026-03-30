@@ -61,7 +61,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             console.log('Fetching meals for user:', currentUser.username);
             console.log('Date filter:', localDate);
 
-            // ADD THE DATE PARAMETER!
             const url = `${API_BASE}/foods?username=${currentUser.username}&date=${localDate}`;
             console.log('Fetching from URL:', url);
 
@@ -79,14 +78,22 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             const foods = await response.json();
             console.log('Foods from database for date', localDate, ':', foods);
 
-            meals = foods.map(food => ({
-                id: food.id,
-                name: food.name,
-                type: food.category || 'meal',
-                calories: food.calories,
-                date: food.date,
-                time: food.time || '12:00'
-            }));
+            // ✅ NEW: Load saved times from localStorage
+            const savedTimes = JSON.parse(localStorage.getItem(`meal_times_${currentUser.username}`) || '{}');
+
+            meals = foods.map(food => {
+                const mealKey = `${food.name}_${food.date}`;
+                const savedTime = savedTimes[mealKey];
+
+                return {
+                    id: food.id,
+                    name: food.name,
+                    type: food.category || 'meal',
+                    calories: food.calories,
+                    date: food.date,
+                    time: savedTime || '12:00'  // Use saved time if exists, otherwise default
+                };
+            });
 
             console.log(`Loaded ${meals.length} meals for user ${currentUser.username} on ${localDate}`);
 
@@ -353,6 +360,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
 
     // Handle meal form submission
     // Handle meal form submission
+    // Handle meal form submission
     async function handleMealSubmit(e) {
         e.preventDefault();
         console.log('Meal form submitted');
@@ -371,7 +379,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             return;
         }
 
-        // FIX: Get local date instead of UTC
+        // FIX: Get local date and time
         const now = new Date();
         const year = now.getFullYear();
         const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -380,14 +388,14 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         const localTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
         console.log('Local date:', localDate);
-        console.log('UTC date would be:', new Date().toISOString().split('T')[0]);
+        console.log('Local time:', localTime);
 
         // Create new meal with user ID
         const newMeal = {
             name: mealName,
             type: mealType,
             calories: mealCalories,
-            date: localDate,  // Use local date instead of UTC
+            date: localDate,
             time: localTime,
             userId: currentUser.username
         };
@@ -395,13 +403,19 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         const saved = await saveMealToDatabase(newMeal);
 
         if (saved) {
-            // RE-FETCH FROM DATABASE -> this is the fix to the temporary front end problem
+            // ✅ NEW: Save the time in localStorage for this meal
+            const savedTimes = JSON.parse(localStorage.getItem(`meal_times_${currentUser.username}`) || '{}');
+            const mealKey = `${mealName}_${localDate}`;
+            savedTimes[mealKey] = localTime;
+            localStorage.setItem(`meal_times_${currentUser.username}`, JSON.stringify(savedTimes));
+
+            // RE-FETCH FROM DATABASE
             await loadMealsFromDatabase();
 
             // Reset form
             e.target.reset();
 
-            showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
+            showNotification(`✅ Added ${mealName} (${mealCalories} kcal) at ${localTime}`, 'success');
         }
     }
 
@@ -613,7 +627,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Load history for selected date
-    // Load history for selected date
     async function loadHistoryForDate() {
         const selectedDate = document.getElementById('history-date').value;
         if (!selectedDate) return;
@@ -626,7 +639,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         }
 
         try {
-            // Fetch meals for the selected date directly from the database
             const url = `${API_BASE}/foods?username=${currentUser.username}&date=${selectedDate}`;
             console.log('Fetching from URL:', url);
 
@@ -644,15 +656,22 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             const foods = await response.json();
             console.log('Foods for date', selectedDate, ':', foods);
 
-            // Format the meals
-            const mealsForDate = foods.map(food => ({
-                id: food.id,
-                name: food.name,
-                type: food.category || 'meal',
-                calories: food.calories,
-                date: food.date,
-                time: food.time || '12:00'
-            }));
+            // ✅ NEW: Load saved times from localStorage
+            const savedTimes = JSON.parse(localStorage.getItem(`meal_times_${currentUser.username}`) || '{}');
+
+            const mealsForDate = foods.map(food => {
+                const mealKey = `${food.name}_${food.date}`;
+                const savedTime = savedTimes[mealKey];
+
+                return {
+                    id: food.id,
+                    name: food.name,
+                    type: food.category || 'meal',
+                    calories: food.calories,
+                    date: food.date,
+                    time: savedTime || '12:00'
+                };
+            });
 
             // Sort by time (newest first)
             mealsForDate.sort((a, b) => (a.time > b.time ? -1 : 1));
@@ -673,11 +692,9 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
 
             container.innerHTML = html;
 
-            // Calculate total for the day
             const totalCalories = mealsForDate.reduce((sum, meal) => sum + meal.calories, 0);
             totalContainer.innerHTML = `<strong>Total: ${totalCalories} kcal</strong>`;
 
-            // Add delete event listeners for history items
             container.querySelectorAll('.delete-meal').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const mealId = parseInt(this.dataset.id);
