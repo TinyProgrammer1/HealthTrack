@@ -43,42 +43,45 @@
 
     <!-- Main Dashboard -->
     <main class="dashboard">
-        <!-- Activity Summary -->
+        <!-- Weekly Performance -->
         <section class="card summary">
             <h2><i class="fas fa-chart-line"></i> Weekly Performance</h2>
-            <p class="card-subtitle">Your fitness journey at a glance</p>
+            <p class="card-subtitle">Activity totals from completed workouts this week</p>
 
             <div class="summary-stats">
                 <div class="stat">
-                    <h3>Steps</h3>
-                    <p id="steps-count">8,450</p>
+                    <h3><i class="fas fa-fire" style="color: var(--warning);"></i> Calories Burned</h3>
+                    <p id="weekly-calories">0</p>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: 70%; background: var(--primary);"></div>
+                        <div class="progress-fill" id="weekly-calories-bar" style="width: 0%; background: var(--warning);"></div>
                     </div>
+                    <span class="weekly-stat-goal" id="weekly-calories-goal">Goal: 3,500 kcal</span>
                 </div>
                 <div class="stat">
-                    <h3>Active Minutes</h3>
-                    <p id="active-mins">45</p>
+                    <h3><i class="fas fa-shoe-prints" style="color: var(--primary);"></i> Steps Taken</h3>
+                    <p id="weekly-steps">0</p>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: 60%; background: var(--success);"></div>
+                        <div class="progress-fill" id="weekly-steps-bar" style="width: 0%; background: var(--primary);"></div>
                     </div>
+                    <span class="weekly-stat-goal" id="weekly-steps-goal">Goal: 70,000 steps</span>
                 </div>
                 <div class="stat">
-                    <h3>Calories Burned</h3>
-                    <p id="calories-burned">420</p>
+                    <h3><i class="fas fa-clock" style="color: var(--success);"></i> Active Minutes</h3>
+                    <p id="weekly-duration">0</p>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: 85%; background: var(--warning);"></div>
+                        <div class="progress-fill" id="weekly-duration-bar" style="width: 0%; background: var(--success);"></div>
                     </div>
+                    <span class="weekly-stat-goal" id="weekly-duration-goal">Goal: 150 min</span>
                 </div>
             </div>
 
             <div class="summary-footer">
-                <div class="trend">
-                    <i class="fas fa-arrow-up" style="color: var(--success);"></i>
-                    <span>12% increase from last week</span>
+                <div class="trend" id="weekly-trend-msg">
+                    <i class="fas fa-info-circle" style="color: var(--gray);"></i>
+                    <span>Check off completed activities to update stats</span>
                 </div>
-                <button id="refresh-summary">
-                    <i class="fas fa-sync-alt"></i> Refresh Dashboard
+                <button id="refresh-summary" onclick="window.loadWeeklyPerformance && window.loadWeeklyPerformance()">
+                    <i class="fas fa-sync-alt"></i> Refresh
                 </button>
             </div>
         </section>
@@ -326,6 +329,7 @@
 <script src="js/goals.js"></script>
 <script src="js/timeline_shared.js"></script>
 <script src="js/upcoming_activities.js"></script>
+<script src="js/weekly_performance.js"></script>
 
 <!-- Add this to styles.css or as inline styles -->
 <style>
@@ -503,6 +507,13 @@
     .footer-social i:hover {
         color: var(--primary);
         transform: translateY(-3px);
+    }
+
+    .weekly-stat-goal {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--gray);
+        margin-top: 4px;
     }
 
     .bg-circle {
