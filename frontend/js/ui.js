@@ -1,9 +1,40 @@
 // DOM Elements
 let stepsCount, activeMins, caloriesBurned, refreshBtn, activityForm, bmiForm, bmiResult, logsTable;
 
+// -----------------------------
+// 🔥 NEW: Get local weekly calories from planner
+// -----------------------------
+function getLocalWeeklyCalories() {
+    const userData = localStorage.getItem('healthtrack_user') || sessionStorage.getItem('healthtrack_user');
+    if (!userData) return 0;
+
+    const user = JSON.parse(userData);
+    const key = `healthtrack_activity_calories_${user.username}`;
+    const stored = localStorage.getItem(key);
+    if (!stored) return 0;
+
+    const data = JSON.parse(stored);
+    const now = new Date();
+    const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
+
+    let total = 0;
+
+    Object.keys(data).forEach(k => {
+        if (!k.endsWith('_date')) return;
+
+        const id = k.replace('_date', '');
+        const date = new Date(data[k]);
+
+        if ((now - date) <= ONE_WEEK) {
+            total += data[id] || 0;
+        }
+    });
+
+    return total;
+}
+
 // Initialize dashboard with user data
 document.addEventListener('DOMContentLoaded', () => {
-    // Get DOM elements
     stepsCount = document.getElementById('steps-count');
     activeMins = document.getElementById('active-mins');
     caloriesBurned = document.getElementById('calories-burned');
@@ -13,64 +44,55 @@ document.addEventListener('DOMContentLoaded', () => {
     bmiResult = document.getElementById('bmi-result');
     logsTable = document.getElementById('logs-table');
 
-    // Check if user is logged in
     const currentUser = getCurrentUser();
     if (!currentUser && window.location.pathname.includes('index.html')) {
-        // Redirect to login if not authenticated
         window.location.href = 'login.html';
         return;
     }
 
-    // Update UI with user data
     updateUserInfo();
     loadSummary();
     updateRecentLogs();
     setupEventListeners();
 });
 
-// Update user information in dashboard
+// Update user info
 function updateUserInfo() {
     const currentUser = getCurrentUser();
     if (currentUser && document.getElementById('username')) {
         document.getElementById('username').textContent = currentUser.username;
-
-        // Add user role/badge if demo
-        if (currentUser.isDemo) {
-            const userInfo = document.querySelector('.user-info');
-            if (userInfo) {
-                const demoBadge = document.createElement('span');
-                demoBadge.className = 'demo-badge';
-                demoBadge.textContent = 'Demo User';
-                demoBadge.style.marginLeft = '10px';
-                demoBadge.style.padding = '2px 8px';
-                demoBadge.style.background = '#6c5ce7';
-                demoBadge.style.color = 'white';
-                demoBadge.style.borderRadius = '10px';
-                demoBadge.style.fontSize = '0.8rem';
-                userInfo.insertBefore(demoBadge, document.getElementById('logout-btn'));
-            }
-        }
     }
 }
 
-// Enhanced summary loading
+// -----------------------------
+// 🔥 UPDATED SUMMARY LOGIC
+// -----------------------------
 async function loadSummary() {
     try {
         const summary = await fetchActivitySummary();
+
         if (stepsCount) stepsCount.textContent = summary.steps.toLocaleString();
         if (activeMins) activeMins.textContent = summary.activeMinutes;
-        if (caloriesBurned) caloriesBurned.textContent = summary.caloriesBurned;
+
+        // 🔥 KEY FIX HERE
+        const localCalories = getLocalWeeklyCalories();
+        const totalCalories = summary.caloriesBurned + localCalories;
+
+        if (caloriesBurned) {
+            caloriesBurned.textContent = totalCalories;
+        }
+
     } catch (error) {
         console.error('Error loading summary:', error);
     }
 }
 
-// Refresh summary button
+// Refresh button
 if (refreshBtn) {
     refreshBtn.addEventListener('click', loadSummary);
 }
 
-// Enhanced activity logging
+// Activity logging
 if (activityForm) {
     activityForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -79,56 +101,25 @@ if (activityForm) {
             activity: document.getElementById('activity-name').value,
             duration: parseInt(document.getElementById('activity-duration').value),
             calories: parseInt(document.getElementById('activity-calories').value),
-            type: 'general' // Default type
+            type: 'general'
         };
-
-        // Show loading state
-        const submitBtn = activityForm.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-        submitBtn.disabled = true;
 
         try {
             const result = await logActivity(activity);
 
             if (result.success) {
-                // Show success message
-                submitBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
-                submitBtn.style.background = '#00b894';
-
-                setTimeout(() => {
-                    activityForm.reset();
-                    submitBtn.innerHTML = originalText;
-                    submitBtn.disabled = false;
-                    submitBtn.style.background = '';
-
-                    // Show notification
-                    showNotification('Activity logged successfully!', 'success');
-                }, 1000);
-
+                activityForm.reset();
                 updateRecentLogs();
-                loadSummary(); // Refresh summary with new data
-
-            } else {
-                throw new Error(result.message);
+                loadSummary();
             }
+
         } catch (error) {
-            console.error('Error logging activity:', error);
-
-            submitBtn.innerHTML = '<i class="fas fa-times"></i> Error';
-            submitBtn.style.background = '#d63031';
-
-            setTimeout(() => {
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-                submitBtn.style.background = '';
-                showNotification(error.message, 'error');
-            }, 1500);
+            console.error(error);
         }
     });
 }
 
-// Enhanced BMI calculator with backend saving
+// BMI
 if (bmiForm) {
     bmiForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -137,45 +128,28 @@ if (bmiForm) {
         const weight = parseFloat(document.getElementById('weight').value);
 
         if (height && weight) {
-            // Calculate BMI
             const bmi = calculateBMI(height, weight);
             let category = '';
-            let categoryColor = '#00b894';
 
-            if (bmi < 18.5) {
-                category = 'Underweight';
-                categoryColor = '#4A90E2';
-            } else if (bmi < 25) {
-                category = 'Normal';
-                categoryColor = '#00b894';
-            } else if (bmi < 30) {
-                category = 'Overweight';
-                categoryColor = '#FFB347';
-            } else {
-                category = 'Obese';
-                categoryColor = '#d63031';
-            }
+            if (bmi < 18.5) category = 'Underweight';
+            else if (bmi < 25) category = 'Normal';
+            else if (bmi < 30) category = 'Overweight';
+            else category = 'Obese';
 
-            // Display result
             if (bmiResult) {
                 bmiResult.innerHTML = `<strong>BMI: ${bmi}</strong> – ${category}`;
-                bmiResult.style.color = categoryColor;
             }
 
-            // Save measurements to backend
             try {
-                const result = await saveUserMeasurements(height, weight);
-                if (result.success) {
-                    showNotification('Measurements saved successfully!', 'success');
-                }
+                await saveUserMeasurements(height, weight);
             } catch (error) {
-                console.error('Error saving measurements:', error);
+                console.error(error);
             }
         }
     });
 }
 
-// Enhanced recent logs table
+// Recent logs
 async function updateRecentLogs() {
     if (!logsTable) return;
 
@@ -190,104 +164,23 @@ async function updateRecentLogs() {
                 <td>${log.duration}</td>
                 <td>${log.calories}</td>
                 <td>${log.date}</td>
-                <td><button class="delete-btn" onclick="deleteActivity('${log.activity}', '${log.date}')">Delete</button></td>
             `;
             logsTable.appendChild(row);
         });
 
-        // Add message if no activities
-        if (logs.length === 0) {
-            logsTable.innerHTML = `
-                <tr>
-                    <td colspan="5" style="text-align: center; padding: 20px; color: #636e72;">
-                        No activities logged yet. Start by logging your first activity above!
-                    </td>
-                </tr>
-            `;
-        }
     } catch (error) {
-        console.error('Error updating recent logs:', error);
+        console.error(error);
     }
 }
 
-// Add challenge button
-const addChallengeBtn = document.getElementById('add-challenge');
-if (addChallengeBtn) {
-    addChallengeBtn.addEventListener('click', () => {
-        const challenge = prompt('Enter a new daily challenge:');
-        if (challenge) {
-            const list = document.getElementById('reminders-list');
-            if (list) {
-                const li = document.createElement('li');
-                li.innerHTML = `<i class="fas fa-bullseye"></i> ${challenge}`;
-                list.appendChild(li);
-            }
-        }
-    });
-}
-
-// Show notification
-function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-        ${message}
-    `;
-
-    // Add styles if not already added
-    if (!document.querySelector('#notification-styles')) {
-        const style = document.createElement('style');
-        style.id = 'notification-styles';
-        style.textContent = `
-            .notification {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                padding: 15px 25px;
-                background: white;
-                border-radius: 12px;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                transform: translateX(400px);
-                transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-                z-index: 1000;
-                border-left: 4px solid #0984e3;
-            }
-            .notification.show {
-                transform: translateX(0);
-            }
-            .notification-success {
-                border-left-color: #00b894;
-            }
-            .notification-error {
-                border-left-color: #d63031;
-            }
-        `;
-        document.head.appendChild(style);
+// -----------------------------
+// 🔥 AUTO UPDATE WHEN CALORIES CHANGE
+// -----------------------------
+window.addEventListener('storage', (e) => {
+    if (e.key && e.key.includes('healthtrack_activity_calories')) {
+        loadSummary();
     }
+});
 
-    document.body.appendChild(notification);
-
-    setTimeout(() => notification.classList.add('show'), 10);
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
-}
-
-// Setup event listeners
-function setupEventListeners() {
-    // Add any additional event listeners here
-}
-
-// Export for global use
-window.deleteActivity = function(activityName, date) {
-    if (confirm(`Are you sure you want to delete "${activityName}" from ${date}?`)) {
-        showNotification(`Deleted: ${activityName}`, 'success');
-        // Note: You would need to implement backend deletion here
-        updateRecentLogs();
-    }
-};
+// Setup listeners
+function setupEventListeners() {}

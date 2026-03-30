@@ -1781,3 +1781,37 @@ td {
         transform: translateY(0);
     }
 }
+
+/* ----------------------------------------------------------
+   Weekly Calories Chart (inside .summary card)
+   ---------------------------------------------------------- */
+.weekly-calories-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 24px 0 20px;
+}
+ 
+.weekly-calories-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+ 
+.weekly-calories-chart-wrap {
+    position: relative;
+    height: 180px;
+    width: 100%;
+}
+ 
+.weekly-calories-empty {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 0.88rem;
+    padding: 20px 0 8px;
+    margin: 0;
+}
+ 
