@@ -358,7 +358,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
 
         // Create new meal with user ID
         const newMeal = {
-            id: Date.now(),
             name: mealName,
             type: mealType,
             calories: mealCalories,
@@ -367,23 +366,15 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             userId: currentUser.username
         };
 
-        console.log('New meal created:', newMeal);
-
-        // Save to database
         const saved = await saveMealToDatabase(newMeal);
 
         if (saved) {
-            // Add to meals array
-            meals.push(newMeal);
-
-            // Update UI
-            updateCalorieDisplay();
-            renderTodayMeals();
+            // RE-FETCH FROM DATABASE -> this is the fix to the temporary front end problem
+            await loadMealsFromDatabase();
 
             // Reset form
             e.target.reset();
 
-            // Show success notification
             showNotification(`✅ Added ${mealName} (${mealCalories} kcal)`, 'success');
         }
     }
@@ -503,7 +494,6 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         `;
     }
 
-    // Delete a meal (you'll need to implement backend delete)
     async function deleteMeal(mealId) {
         if (!currentUser) return;
 
@@ -513,6 +503,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             try {
                 const response = await fetch(`${API_BASE}/foods/${mealId}`, {
                     method: 'DELETE',
+                    // could convert to json later
                 });
 
                 if (!response.ok) {
