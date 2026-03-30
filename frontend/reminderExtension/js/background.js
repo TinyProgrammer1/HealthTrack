@@ -87,11 +87,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     if (message.action === "syncAuthentication") {
         chrome.storage.local.set({ 
-            currentUser: message.payload 
+            currentUser: message.payload,
+            syncedGoals: message.payload.goals
         }, () => {
             console.log("Extension successfully authenticated as:", message.payload.username);
         });
         sendResponse({ status: "Auth synced" });
+    }
+    if (message.action === "UPDATE_GOAL_STATUS") {
+        chrome.tabs.query({}, (tabs) => {
+            tabs.forEach(tab => {
+                chrome.tabs.sendMessage(tab.id, message).catch(() => {}); 
+            });
+        });
     }
     return true; // Keeps the message channel open for the response
 });
