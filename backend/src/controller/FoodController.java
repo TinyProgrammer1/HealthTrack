@@ -112,8 +112,46 @@ public class FoodController {
 
     // DELETE food
     public static void deleteFood(HttpExchange httpExchange) throws IOException {
-        String query = httpExchange.getRequestURI().getQuery();
+        System.out.println("🔥 deleteFood() CALLED");
 
+        String uri = httpExchange.getRequestURI().getPath();
+        String [] path = uri.split("/");
+
+        // error check
+        if (path.length < 3) {
+            String response = "Food not found";
+            httpExchange.sendResponseHeaders(400, response.getBytes().length);
+            httpExchange.getResponseBody().write(response.getBytes());
+            httpExchange.getResponseBody().close();
+            return;
+        }
+
+        try {
+            int id = Integer.parseInt(path[path.length - 1]);
+
+            System.out.println("Deleting ID from URL: " + id);
+
+            boolean deleted = FoodDatabase.deleteFood(id);
+
+            System.out.println("Was deleted? " + deleted);
+
+            if (deleted) {
+                String response = "Food deleted successfully";
+                httpExchange.sendResponseHeaders(200, response.getBytes().length);
+                httpExchange.getResponseBody().write(response.getBytes());
+            } else {
+                String response = "Food not found";
+                httpExchange.sendResponseHeaders(400, response.getBytes().length);
+                httpExchange.getResponseBody().write(response.getBytes());
+            }
+        } catch (NumberFormatException e) {
+            String response = "Invalid ID";
+            httpExchange.sendResponseHeaders(401, response.getBytes().length);
+            httpExchange.getResponseBody().write(response.getBytes());
+        }
+        httpExchange.getResponseBody().close();
+
+/***
         if (query == null || !query.contains("id=")) { // might have to adjust this
             httpExchange.sendResponseHeaders(400, 0);
             httpExchange.getResponseBody().write("ID required".getBytes());
@@ -127,6 +165,6 @@ public class FoodController {
 
         httpExchange.sendResponseHeaders(200, 0);
         httpExchange.getResponseBody().write("Food deleted successfully".getBytes());
-        httpExchange.getResponseBody().close();
+        httpExchange.getResponseBody().close(); ***/
     }
 }

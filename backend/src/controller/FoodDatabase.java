@@ -115,17 +115,22 @@ public class FoodDatabase {
 
     // deleting or editing this food will need json format
 
-    public static void deleteFood(int id) {
+    public static boolean deleteFood(int id) {
+        System.out.println("Executing DELETE for ID: " + id);
+
         String sql = "DELETE FROM Food WHERE id = ?";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
-            stmt.executeUpdate();
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("Rows affected: " + rowsAffected);
+
+            return rowsAffected > 0;
 
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 }

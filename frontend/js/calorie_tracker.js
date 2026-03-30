@@ -504,23 +504,43 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Delete a meal (you'll need to implement backend delete)
-    function deleteMeal(mealId) {
+    async function deleteMeal(mealId) {
         if (!currentUser) return;
 
         if (confirm('Delete this meal?')) {
-            meals = meals.filter(meal => meal.id !== mealId);
-            // TODO: Add backend delete functionality when available
-            // For now, just update UI
-            updateCalorieDisplay();
-            renderTodayMeals();
+            console.log("Trying to delete mealId:", mealId);
 
-            // If history is open, refresh it
-            const historySection = document.getElementById('history-section');
-            if (historySection && historySection.style.display === 'block') {
-                loadHistoryForDate();
+            try {
+                const response = await fetch(`${API_BASE}/foods/${mealId}`, {
+                    method: 'DELETE',
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete meal');
+                }
+
+                console.log("Before delete:", meals);
+
+                const id = Number(mealId);
+                meals = meals.filter(meal => meal.id !== id);
+
+                console.log("After delete:", meals);
+
+                updateCalorieDisplay();
+                renderTodayMeals();
+
+                // refresh history if open
+                const historySection = document.getElementById('history-section');
+                if (historySection && historySection.style.display === 'block') {
+                    loadHistoryForDate();
+                }
+
+                showNotification('Meal deleted successfully', 'success');
+
+            } catch (error) {
+                console.error(error);
+                showNotification('Failed to delete meal', 'error');
             }
-
-            showNotification('Meal deleted (local only - database delete coming soon)', 'info');
         }
     }
 
