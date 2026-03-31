@@ -2,12 +2,11 @@ package src.controller;
 import com.sun.net.httpserver.HttpExchange;
 import src.model.Food;
 import src.model.User;
-
+import java.util.ArrayList;
+import java.util.List;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.net.URLDecoder;
-import java.util.ArrayList;
-import java.util.List;
 
 public class FoodController {
     private static String readBody(HttpExchange httpExchange) throws IOException {
@@ -44,13 +43,21 @@ public class FoodController {
         String[] params = query.split("&");
 
         String username = null;
+        String dateParam = null;
+
+        // Parse ALL parameters
         for (String param : params) {
             String[] keyValue = param.split("=");
+            if (keyValue.length < 2) continue;
+
             if (keyValue[0].equals("username")) {
                 username = keyValue[1];
-                break;
+            } else if (keyValue[0].equals("date")) {
+                dateParam = keyValue[1];
             }
         }
+
+        System.out.println("GET /foods - username: " + username + ", date: " + dateParam);
 
         if (username == null) {
             httpExchange.sendResponseHeaders(400, 0);
@@ -59,12 +66,28 @@ public class FoodController {
             return;
         }
 
-        List<Food> foods = FoodDatabase.getFoodsByUser(username);
+        // Get ALL foods for the user
+        List<Food> allFoods = FoodDatabase.getFoodsByUser(username);
 
-        // Convert List<Food> to JSON array
+        // Filter by date if provided
+        List<Food> filteredFoods;
+        if (dateParam != null && !dateParam.isEmpty()) {
+            filteredFoods = new ArrayList<>();
+            for (Food food : allFoods) {
+                if (dateParam.equals(food.getDate())) {
+                    filteredFoods.add(food);
+                }
+            }
+            System.out.println("Filtered to " + filteredFoods.size() + " foods for date: " + dateParam);
+        } else {
+            filteredFoods = allFoods;
+            System.out.println("No date filter, returning all " + filteredFoods.size() + " foods");
+        }
+
+        // Convert to JSON
         StringBuilder json = new StringBuilder("[");
-        for (int i = 0; i < foods.size(); i++) {
-            Food food = foods.get(i);
+        for (int i = 0; i < filteredFoods.size(); i++) {
+            Food food = filteredFoods.get(i);
             json.append("{")
                     .append("\"id\":").append(food.getId()).append(",")
                     .append("\"name\":\"").append(food.getName()).append("\",")
@@ -73,13 +96,13 @@ public class FoodController {
                     .append("\"servings\":").append(food.getServings()).append(",")
                     .append("\"date\":\"").append(food.getDate()).append("\"")
                     .append("}");
-            if (i < foods.size() - 1) {
+            if (i < filteredFoods.size() - 1) {
                 json.append(",");
             }
         }
         json.append("]");
 
-        // Set content type to JSON
+        // Send response
         httpExchange.getResponseHeaders().set("Content-Type", "application/json");
         httpExchange.sendResponseHeaders(200, json.length());
         httpExchange.getResponseBody().write(json.toString().getBytes(StandardCharsets.UTF_8));

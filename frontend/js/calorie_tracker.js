@@ -51,9 +51,21 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
         }
 
         try {
-            console.log('Fetching meals from database for user:', currentUser.username);
+            // Get local date
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const localDate = `${year}-${month}-${day}`;
 
-            const response = await fetch(`${API_BASE}/foods?username=${currentUser.username}`, {
+            console.log('Fetching meals for user:', currentUser.username);
+            console.log('Date filter:', localDate);
+
+            // ADD THE DATE PARAMETER!
+            const url = `${API_BASE}/foods?username=${currentUser.username}&date=${localDate}`;
+            console.log('Fetching from URL:', url);
+
+            const response = await fetch(url, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -64,8 +76,8 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
                 throw new Error('Failed to fetch meals');
             }
 
-            const foods = await response.json(); // Parse JSON automatically!
-            console.log('Foods from database:', foods);
+            const foods = await response.json();
+            console.log('Foods from database for date', localDate, ':', foods);
 
             meals = foods.map(food => ({
                 id: food.id,
@@ -73,10 +85,10 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
                 type: food.category || 'meal',
                 calories: food.calories,
                 date: food.date,
-                time: food.time || '12:00' // Default time if not stored
+                time: food.time || '12:00'
             }));
 
-            console.log(`Loaded ${meals.length} meals for user ${currentUser.username}`);
+            console.log(`Loaded ${meals.length} meals for user ${currentUser.username} on ${localDate}`);
 
             updateCalorieDisplay();
             renderTodayMeals();
@@ -143,11 +155,13 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Save meal to database
+    // Save meal to database
     async function saveMealToDatabase(meal) {
         if (!currentUser) return false;
 
         try {
             console.log('Saving meal to database:', meal);
+            console.log('Using date:', meal.date);  // Should show local date
 
             // Format data as x-www-form-urlencoded
             const formData = new URLSearchParams();
@@ -155,10 +169,10 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             formData.append('name', meal.name);
             formData.append('category', meal.type || 'general');
             formData.append('calories', meal.calories);
-            formData.append('servings', 1); // Default to 1 serving
-            formData.append('servingSize', 100); // Default serving size
-            formData.append('servingUnit', 'g'); // Default unit
-            formData.append('date', meal.date);
+            formData.append('servings', 1);
+            formData.append('servingSize', 100);
+            formData.append('servingUnit', 'g');
+            formData.append('date', meal.date);  // Use the local date from meal
 
             const response = await fetch(`${API_BASE}/foods`, {
                 method: 'POST',
@@ -338,6 +352,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Handle meal form submission
+    // Handle meal form submission
     async function handleMealSubmit(e) {
         e.preventDefault();
         console.log('Meal form submitted');
@@ -356,14 +371,25 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             return;
         }
 
+        // FIX: Get local date instead of UTC
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const localDate = `${year}-${month}-${day}`;
+        const localTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+        console.log('Local date:', localDate);
+        console.log('UTC date would be:', new Date().toISOString().split('T')[0]);
+
         // Create new meal with user ID
         const newMeal = {
             id: Date.now(),
             name: mealName,
             type: mealType,
             calories: mealCalories,
-            date: new Date().toISOString().split('T')[0],
-            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            date: localDate,  // Use local date instead of UTC
+            time: localTime,
             userId: currentUser.username
         };
 
@@ -475,32 +501,40 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Create HTML for a meal item
+    // Create HTML for a meal item
     function createMealItemHTML(meal) {
         const typeIcons = {
             breakfast: '☕',
             lunch: '🥗',
             dinner: '🍽️',
-            snack: '🍎'
+            snack: '🍎',
+            dessert: '🍨',
+            drink: '🍹'
         };
 
-        // Format date nicely
-        const displayDate = meal.date ? new Date(meal.date).toLocaleDateString() : '';
+        // Format date nicely - parse the date string
+        let displayDate = meal.date;
+        if (meal.date) {
+            // If date is in YYYY-MM-DD format, convert to readable format
+            const [year, month, day] = meal.date.split('-');
+            displayDate = `${month}/${day}/${year}`;
+        }
 
         return `
-            <div class="meal-item" data-id="${meal.id}">
-                <div class="meal-info">
-                    <div class="meal-type-icon ${meal.type}">${typeIcons[meal.type] || '🍽️'}</div>
-                    <div class="meal-details">
-                        <h4>${meal.name}</h4>
-                        <p>${displayDate} • ${meal.time} • ${meal.type.charAt(0).toUpperCase() + meal.type.slice(1)}</p>
-                    </div>
+        <div class="meal-item" data-id="${meal.id}">
+            <div class="meal-info">
+                <div class="meal-type-icon ${meal.type}">${typeIcons[meal.type] || '🍽️'}</div>
+                <div class="meal-details">
+                    <h4>${meal.name}</h4>
+                    <p>${displayDate} • ${meal.time} • ${meal.type.charAt(0).toUpperCase() + meal.type.slice(1)}</p>
                 </div>
-                <div class="meal-calories">${meal.calories} kcal</div>
-                <button class="delete-meal" data-id="${meal.id}">
-                    <i class="fas fa-trash"></i>
-                </button>
             </div>
-        `;
+            <div class="meal-calories">${meal.calories} kcal</div>
+            <button class="delete-meal" data-id="${meal.id}">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
     }
 
     // Delete a meal (you'll need to implement backend delete)
@@ -525,6 +559,7 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Toggle history section
+    // Toggle history section
     function toggleHistorySection() {
         const historySection = document.getElementById('history-section');
         const toggleBtn = document.getElementById('toggle-history');
@@ -533,12 +568,22 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
             historySection.style.display = 'block';
             toggleBtn.innerHTML = '<i class="fas fa-chevron-up"></i> Hide History';
 
-            // Set today's date in history picker
-            const today = new Date().toISOString().split('T')[0];
+            // Set yesterday's date in history picker
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(today.getDate() - 1);
+
+            const year = yesterday.getFullYear();
+            const month = String(yesterday.getMonth() + 1).padStart(2, '0');
+            const day = String(yesterday.getDate()).padStart(2, '0');
+            const yesterdayDate = `${year}-${month}-${day}`;
+
             const historyDate = document.getElementById('history-date');
             if (historyDate) {
-                historyDate.value = today;
+                historyDate.value = yesterdayDate;
             }
+
+            // Load history for yesterday
             loadHistoryForDate();
         } else {
             historySection.style.display = 'none';
@@ -557,42 +602,86 @@ if (typeof window.calorieTrackerLoaded !== 'undefined') {
     }
 
     // Load history for selected date
-    function loadHistoryForDate() {
+    // Load history for selected date
+    async function loadHistoryForDate() {
         const selectedDate = document.getElementById('history-date').value;
         if (!selectedDate) return;
 
         console.log('Loading history for:', selectedDate);
 
-        const mealsForDate = meals.filter(meal => meal.date === selectedDate);
-        mealsForDate.sort((a, b) => (a.time > b.time ? -1 : 1));
-
-        const container = document.getElementById('history-meals-list');
-        const totalContainer = document.getElementById('history-total');
-
-        if (mealsForDate.length === 0) {
-            container.innerHTML = '<p class="empty-message">No meals logged for this date</p>';
-            totalContainer.innerHTML = '';
+        if (!currentUser) {
+            console.log('No user logged in');
             return;
         }
 
-        let html = '';
-        mealsForDate.forEach(meal => {
-            html += createMealItemHTML(meal);
-        });
+        try {
+            // Fetch meals for the selected date directly from the database
+            const url = `${API_BASE}/foods?username=${currentUser.username}&date=${selectedDate}`;
+            console.log('Fetching from URL:', url);
 
-        container.innerHTML = html;
-
-        // Calculate total for the day
-        const totalCalories = mealsForDate.reduce((sum, meal) => sum + meal.calories, 0);
-        totalContainer.innerHTML = `<strong>Total: ${totalCalories} kcal</strong>`;
-
-        // Add delete event listeners for history items
-        container.querySelectorAll('.delete-meal').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const mealId = parseInt(this.dataset.id);
-                deleteMeal(mealId);
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
             });
-        });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch meals for date');
+            }
+
+            const foods = await response.json();
+            console.log('Foods for date', selectedDate, ':', foods);
+
+            // Format the meals
+            const mealsForDate = foods.map(food => ({
+                id: food.id,
+                name: food.name,
+                type: food.category || 'meal',
+                calories: food.calories,
+                date: food.date,
+                time: food.time || '12:00'
+            }));
+
+            // Sort by time (newest first)
+            mealsForDate.sort((a, b) => (a.time > b.time ? -1 : 1));
+
+            const container = document.getElementById('history-meals-list');
+            const totalContainer = document.getElementById('history-total');
+
+            if (mealsForDate.length === 0) {
+                container.innerHTML = '<p class="empty-message">No meals logged for this date</p>';
+                totalContainer.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            mealsForDate.forEach(meal => {
+                html += createMealItemHTML(meal);
+            });
+
+            container.innerHTML = html;
+
+            // Calculate total for the day
+            const totalCalories = mealsForDate.reduce((sum, meal) => sum + meal.calories, 0);
+            totalContainer.innerHTML = `<strong>Total: ${totalCalories} kcal</strong>`;
+
+            // Add delete event listeners for history items
+            container.querySelectorAll('.delete-meal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mealId = parseInt(this.dataset.id);
+                    deleteMeal(mealId);
+                });
+            });
+
+        } catch (error) {
+            console.error('Error loading history:', error);
+            showNotification('Failed to load history', 'error');
+            const container = document.getElementById('history-meals-list');
+            const totalContainer = document.getElementById('history-total');
+            if (container) container.innerHTML = '<p class="empty-message">Error loading history</p>';
+            if (totalContainer) totalContainer.innerHTML = '';
+        }
     }
 
     // Show notification
