@@ -45,12 +45,12 @@ async function fetchOneUserChallengeFromJava() {
                 resolve(null); 
                 return;
             }
-            const username = data.currentUser.username;
+            const username = data.currentUser.user ? data.currentUser.user.username : data.currentUser.username;
             
             try {
                 const response = await fetch(`${ENV.BACKEND_URL}/goals?username=${username}`);
                 const allGoals = await response.json();
-                const unfinishedGoals = allGoals.filter(goal => goal.completed === false);
+                const unfinishedGoals = allGoals.filter(goal => goal.completed === false || goal.completed === "false");
                 let targetGoal = unfinishedGoals.find(goal => goal.type === 'daily');
                 if (!targetGoal) {
                     targetGoal = unfinishedGoals.find(goal => goal.type === 'weekly');

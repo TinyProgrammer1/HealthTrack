@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	loadGoalsIntoPopup();
 });
 
-function loadGoalsIntoPopup() {
+async function loadGoalsIntoPopup() {
     // 1. Check if the extension knows who is logged in (from our sync earlier!)
     chrome.storage.local.get(['currentUser'], async (data) => {
         const listContainer = document.getElementById('popup-goals-list');
@@ -126,13 +126,13 @@ function loadGoalsIntoPopup() {
             return;
         }
 
-        const username = data.currentUser.user.username; 
+        const username = data.currentUser.user ? data.currentUser.user.username : data.currentUser.username;
         let goalsToDisplay = data.currentUser.goals || [];
 
-        /*
+        
         try {
             // Using the backend URL (make sure ENV.BACKEND_URL is accessible if using config.js)
-            const response = await fetch(`http://localhost:8080/goals?username=${username}`);
+            const response = await fetch(`${ENV.BACKEND_URL}/goals?username=${username}`);
             const allGoals = await response.json();
             
             // Filter to only show incomplete daily goals in the popup
@@ -142,7 +142,7 @@ function loadGoalsIntoPopup() {
             listContainer.innerHTML = '<li style="color: red; padding: 10px;">Backend offline.</li>';
             return;
         }
-        */
+        
 
         goalsToDisplay = goalsToDisplay.filter(goal => goal.completed === false && goal.type === 'daily');
 
@@ -168,14 +168,8 @@ function loadGoalsIntoPopup() {
 			const checkbox = li.querySelector(`#popup-check-${goal.id}`);
             const label = li.querySelector(`#popup-label-${goal.id}`);
 
-            checkbox.addEventListener('change', (e) => {
+            checkbox.addEventListener('change', async (e) => {
 				const isChecked = e.target.checked;
-
-				chrome.runtime.sendMessage({
-					action: "UPDATE_GOAL_STATUS",
-					goalId: goal.id,
-					completed: isChecked
-				});
 
                 if (isChecked) {
                     label.style.textDecoration = "line-through";
@@ -189,6 +183,22 @@ function loadGoalsIntoPopup() {
                     label.style.color = "black";
                     li.style.opacity = "1";
                 }
+
+				try {
+                    await fetch(`${ENV.BACKEND_URL}/goals`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: goal.id })
+                    });
+                } catch (err) {
+                    console.error("Failed to update database via popup:", err);
+                }
+
+				chrome.runtime.sendMessage({
+					action: "UPDATE_GOAL_STATUS",
+					goalId: goal.id,
+					completed: isChecked
+				});
             });
         });
     });

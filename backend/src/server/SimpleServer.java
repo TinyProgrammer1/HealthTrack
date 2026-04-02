@@ -115,22 +115,41 @@ public class SimpleServer {
     server.createContext("/goals", exchange -> {
 
     exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
+    exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
     exchange.getResponseHeaders().add("Content-Type", "application/json");
 
     String method = exchange.getRequestMethod();
 
     try {
+        if (method.equalsIgnoreCase("OPTIONS")) {
+            exchange.sendResponseHeaders(200, -1);
+            return;
+        }
 
         // ✅ ADD GOAL
-        if (method.equalsIgnoreCase("POST")) {
+        else if (method.equalsIgnoreCase("POST")) {
 
             String body = new String(exchange.getRequestBody().readAllBytes());
+            
+            // 1. Print the body so we can debug exactly what the frontend sent
+            System.out.println("RECEIVED GOAL PAYLOAD: " + body);
 
-            // VERY simple manual JSON parsing
-            String username = body.split("\"username\":\"")[1].split("\"")[0];
-            String text = body.split("\"text\":\"")[1].split("\"")[0];
-            String type = body.split("\"type\":\"")[1].split("\"")[0];
-            String date = body.split("\"date\":\"")[1].split("\"")[0];
+            // 2. Safety Net: Check if username even exists before trying to split
+            if (!body.contains("\"username\"")) {
+                System.out.println("❌ ERROR: Payload is missing the username key!");
+                exchange.sendResponseHeaders(400, -1);
+                return;
+            }
+
+            // 3. Remove spaces between keys and values to make the split() bulletproof
+            String cleanBody = body.replaceAll(":\\s*\"", ":\"");
+
+            // 4. Safely parse the data
+            String username = cleanBody.split("\"username\":\"")[1].split("\"")[0];
+            String text = cleanBody.split("\"text\":\"")[1].split("\"")[0];
+            String type = cleanBody.split("\"type\":\"")[1].split("\"")[0];
+            String date = cleanBody.split("\"date\":\"")[1].split("\"")[0];
 
             GoalDatabase.addGoal(username, text, type, date);
 

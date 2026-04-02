@@ -40,21 +40,34 @@ function getUserStorageKey(baseKey) {
 }
 
 // Load goals from localStorage (user-specific)
-function loadGoals() {
+async function loadGoals() {
     if (!currentUser) {
         goals = [];
         return;
     }
 
-    const storageKey = getUserStorageKey('healthtrack_goals');
-    const savedGoals = localStorage.getItem(storageKey);
-
-    if (savedGoals) {
-        goals = JSON.parse(savedGoals);
-        console.log(`Loaded ${goals.length} goals for user ${currentUser.username}`);
-    } else {
-        goals = []; // Empty for new users - NO SAMPLE DATA
-        console.log(`No goals found for user ${currentUser.username}, starting fresh`);
+    try {
+        // Ask the Java server for the user's goals
+        const response = await fetch(`http://localhost:8080/goals?username=${currentUser.username}`);
+        
+        if (response.ok) {
+            goals = await response.json();
+            console.log(`Loaded ${goals.length} goals from Java database for ${currentUser.username}`);
+            
+            // Mirror it to local storage so the Chrome Extension can still read it!
+            saveGoals(); 
+            renderGoals();
+        }
+    } catch (error) {
+        console.error("Server offline, falling back to local storage:", error);
+        
+        // Fallback: If Java is turned off, the app still works using local memory
+        const storageKey = getUserStorageKey('healthtrack_goals');
+        const savedGoals = localStorage.getItem(storageKey);
+        if (savedGoals) {
+            goals = JSON.parse(savedGoals);
+            renderGoals();
+        }
     }
 }
 
@@ -205,7 +218,7 @@ function showWeeklyGoals() {
 }
 
 // Handle adding a new goal
-function handleAddGoal(e) {
+async function handleAddGoal(e) {
     e.preventDefault();  // This prevents page refresh
     console.log('Add goal form submitted');
 
@@ -221,7 +234,6 @@ function handleAddGoal(e) {
     }
 
     const goalText = goalInput.value.trim();
-
     if (!goalText) {
         alert('Please enter a goal');
         return;
@@ -230,26 +242,33 @@ function handleAddGoal(e) {
     // Determine if it's daily or weekly based on active tab
     const isDaily = document.getElementById('daily-goal-btn').classList.contains('active');
     const goalType = isDaily ? 'daily' : 'weekly';
+    const dateStr = new Date().toISOString().split('T')[0];
 
-    const newGoal = {
-        id: Date.now(),
+    const payload = {
+        username: currentUser.username,
         text: goalText,
         type: goalType,
-        completed: false,
-        date: new Date().toISOString().split('T')[0]
-        // No need to store userId since we use user-specific storage keys
+        date: dateStr
     };
 
-    console.log('New goal added:', newGoal);
-
-    goals.push(newGoal);
-    saveGoals();
-    renderGoals();
-
-    // Reset form
-    goalInput.value = '';
-
-    showNotification(`✅ Added ${goalType} goal: ${goalText}`, 'success');
+    try {
+        // Send to Java DB
+        await fetch('http://localhost:8080/goals', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        // Reload goals from server to get the official Java DB IDs
+        await loadGoals();
+        
+        goalInput.value = '';
+        showNotification(`✅ Added ${goalType} goal: ${goalText}`, 'success');
+        
+    } catch (error) {
+        console.error('Failed to save goal to Java:', error);
+        showNotification('Error saving goal to server.', 'error');
+    }
 }
 
 // Save goals to localStorage (user-specific) - already updated above
@@ -366,28 +385,54 @@ function createGoalHTML(goal) {
 }
 
 // Toggle goal completion
-function toggleGoalComplete(goalId) {
+async function toggleGoalComplete(goalId) {
     const goal = goals.find(g => g.id === goalId);
     if (goal) {
         goal.completed = !goal.completed;
         saveGoals();
         renderGoals();
 
-        if (goal.completed) {
-            totalPoints += 25; // Award points for completing a goal
-            updatePoints();
-            showNotification(`🎉 Goal completed! +25 points`, 'success');
+        try {
+            // Tell Java server to update DB in the background
+            await fetch('http://localhost:8080/goals', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: goalId })
+            });
+
+            if (goal.completed) {
+                totalPoints += 25; 
+                updatePoints();
+                showNotification(`🎉 Goal completed! +25 points`, 'success');
+            }
+        } catch (error) {
+            console.error("Failed to update goal on server:", error);
+            // Revert UI if the server completely fails
+            goal.completed = !goal.completed; 
+            saveGoals();
+            renderGoals();
         }
     }
 }
 
 // Delete a goal
-function deleteGoal(goalId) {
+async function deleteGoal(goalId) {
     if (confirm('Delete this goal?')) {
         goals = goals.filter(goal => goal.id !== goalId);
         saveGoals();
         renderGoals();
-        showNotification('Goal deleted', 'info');
+
+        try {
+            // Tell Java server to delete it permanently
+            await fetch(`http://localhost:8080/goals?id=${goalId}`, {
+                method: 'DELETE'
+            });
+            showNotification('Goal deleted', 'info');
+        } catch (error) {
+            console.error("Failed to delete goal on server:", error);
+            // Reload from server to restore accurate state if deletion failed
+            await loadGoals(); 
+        }
     }
 }
 
