@@ -99,8 +99,6 @@ The database stores persistent user information, including:
 
 ---
 
----
-
 ## Screenshots
 
 ### Login Page
@@ -118,6 +116,8 @@ The database stores persistent user information, including:
 
 ### Activity Goals
 ![Activity Goals](screenshots/goals.png)
+
+---
 
 ## Development Process
 
